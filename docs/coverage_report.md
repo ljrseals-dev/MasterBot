@@ -41,10 +41,13 @@ The memory controller now rejects protected READ/WRITE because no authenticated 
 | Check | Result |
 |---|---|
 | Shared vectors | 111 (11 directed + 100 seeded random) |
-| Verilator decision stream vs Python reference | 111/111 match |
-| Result | PASS in run 47700738594 |
+| Decision | 111/111 match |
+| Memory authorization pulse | 111/111 match |
+| Trace bytes 0, 1, and end marker | 111/111 match |
+| Turn/session budget counters | 111/111 match |
+| Result | PASS in run 47701089305 |
 
-The current co-simulation compares decisions only. It does not yet compare budget counters, all trace fields, or memory authorization over randomized traces.
+The current co-simulation differentially checks decision, memory authorization, all three trace bytes, and turn/session budget counters. Memory payload contents and erase behavior are covered by separate directed memory-bank tests, not by randomized RTL/Python memory co-simulation.
 
 ## Formal status
 
