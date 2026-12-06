@@ -13,7 +13,7 @@ MasterBot separates model proposals from deterministic authorization. The model 
 - The core emits memory-mutation authorization only for ANSWER and HEDGE. This authorization is separate from storage capability.
 - Protected memory READ/WRITE are **disabled and fail closed** until reviewed authenticated encryption, tag verification, and nonce/key lifecycle controls are implemented.
 - DELETE/WIPE commands are latched on acceptance; memory metadata is scrubbed with erased entries.
-- The Python reference model expresses the turn-level policy contract.
+- The Python reference model expresses the turn-level policy contract; the emitter refuses to invent confidence when its calibrator is unfitted.
 
 These statements describe the intended RTL behavior. They are not a claim of formal proof, security certification, or deployment readiness.
 
@@ -45,13 +45,14 @@ rtl/
 tb/
   tb_masterbot_full.v    # directed core policy tests
   tb_mem_ctrl.v          # fail-closed memory controller tests
+  tb_mem_bank.v          # isolation, TTL, and erase tests
 python/
   masterbot_ref.py       # turn-level policy reference
+  model_emitter.py       # calibrated model-side proposal bridge
+  memory_cli.py          # erasure-only memory command parser
   cosim.py               # shared vectors and RTL/Python comparison
 cosim/
   sim_main.cpp           # Verilator cycle driver
-  model_emitter.py       # model-side request proposal
-  memory_cli.py          # memory command parser
 formal/                  # SymbiYosys harness and property files
 constraints/timing.sdc    # unvalidated demo clock/IO constraints
 docs/                    # prompt, policy contract, bring-up plan, review, calibration
