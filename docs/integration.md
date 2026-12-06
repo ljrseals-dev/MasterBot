@@ -12,7 +12,7 @@ The trace outputs are independent of `done`. Consume each byte when `trace_valid
 
 The core's one-cycle ANSWER/HEDGE authorization pulse gates memory mutations. READ commands may reach the controller without this pulse. However, **protected READ and WRITE operations are currently unsupported and return `rsp_error=1` with zeroed data** because there is no authenticated-encryption implementation or tag verification. Do not treat the memory subsystem as protected storage.
 
-The controller captures command, address, and tenant identity on acceptance. DELETE and WIPE use those latched fields for the erasure operation. The controller has no ready/accept handshake or queue; submit commands only while it is idle and pulse `cmd_valid` for one cycle. Commands presented while busy may be dropped.
+The controller captures command, address, and tenant identity on acceptance. DELETE and WIPE use those latched fields for the erasure operation. `mem_ctrl` exposes `cmd_ready`; `masterbot_soc` exposes `mem_cmd_ready`, which also reflects the command's authorization gate. Pulse `cmd_valid` for one cycle only when `mem_cmd_ready` is high. The interface has no queue.
 
 ## Reset and clock
 
