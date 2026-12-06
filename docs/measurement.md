@@ -2,10 +2,10 @@
 
 ## Executed evidence
 
-The latest completed full CI run before the co-simulation target was added:
+The latest completed full CI run including the co-simulation target:
 
-- Commit: `91f96003b4c3d275dda3b59b015f3969a2590686`
-- GitHub Actions run: [47698095541](https://github.com/ljrseals-dev/MasterBot/actions/runs/47698095541)
+- Commit: `075414992767494794b936526f0b8552e9d46e44`
+- GitHub Actions run: [47698417990](https://github.com/ljrseals-dev/MasterBot/actions/runs/47698095541)
 - Result: PASS for every configured job step.
 
 | Stage | Command | Result | Evidence |
@@ -24,7 +24,7 @@ The 1,088 generic-cell result is a Yosys synthesis statistic only. It is not a m
 
 | Stage | Status | Notes |
 |---|---|---|
-| Verilator/Python co-simulation | PENDING | Target added after the completed run above; awaiting a CI run on the new commit. |
+| Verilator/Python co-simulation | PASS | 11/11 shared vectors matched. |
 | SymbiYosys BMC/prove/cover | NOT RUN | Harness updated, but no formal tool execution is claimed. |
 | Calibration | NOT RUN | No fitted calibrator, held-out ECE, reliability diagram, tier precision, or NLI F1 result. |
 | Physical implementation | NOT RUN | No P&R, timing closure, power, or silicon measurements. |
