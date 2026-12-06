@@ -52,7 +52,7 @@ module masterbot_soc (
         .evidence_count(evidence_count),
         .has_primary(has_primary),
         .evidence_independent(evidence_independent),
-.tier(encoded_tier),
+        .tier(encoded_tier),
         .verify_hint(),
         .cap_medium(cap_medium)
     );
@@ -79,7 +79,7 @@ module masterbot_soc (
         .req_tool_missing(req_tool_missing), .req_tool_readonly(req_tool_readonly),
         .req_synth_allowed(req_synth_allowed),
         .req_verif_result(req_verif_result), .req_cache_hit(req_cache_hit),
-        .bud_allow(bud_allow), .bud_consume(bud_consume)
+        .bud_allow(bud_allow), .bud_consume(bud_consume),
         .decision(decision), .busy(busy), .done(done),
         .trace_start(core_trace_start), .trace_intent(core_trace_intent),
         .trace_high_stakes(core_trace_hs), .trace_evidence_weakest(core_trace_tier),
