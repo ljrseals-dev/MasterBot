@@ -1,75 +1,79 @@
-# MasterBot — Full Suite
+# MasterBot
 
-**Runnable-in-principle hardware + model bridge for policy-enforced LLM decision routing.**
+**Policy-enforcement RTL and model-side bridge research prototype.**
 
-This package delivers formal verification (SymbiYosys), model-side emitter (prompt→hardware), parameterized memory with encryption/tenant isolation/TTL, and top-level SoC integration.
+MasterBot separates model proposals from deterministic authorization. The model may classify intent and evidence; the RTL owns hard-block precedence, request capture, escalation accounting, synthesis eligibility, memory-write authorization, and trace emission.
 
-## Honesty preamble
+## Current implementation status
 
-No formal proof, no synthesis, and no co-simulation has been executed in this repository snapshot.  
-Every "proven" claim means "would be proven if you ran `sby`."  
-Every "measured" claim means "would be measured if you ran the TB."  
-`mem_crypto.v` is an **insecure placeholder** (XOR stub). Replace before any deployment.  
-Calibration has never been fitted — run Part B.3 before shipping.
+- The core FSM captures request fields at acceptance and uses the captured values throughout the turn.
+- Hard-block refusal precedes synthesis and all answer routes.
+- Verification escalation is budgeted; the per-turn counter resets on each accepted request and the session counter saturates at its configured maximum.
+- Adaptive synthesis is permitted only when a tool is missing, the proposed operation is read-only, and synthesis is explicitly allowed.
+- Memory-write authorization is asserted only for ANSWER and HEDGE decisions. SYNTH is read-only.
+- The top-level wrapper connects the decision trace serializer.
+- The Python reference model expresses the same turn-level policy contract.
+
+These statements describe the intended RTL behavior. They are not a claim of formal proof, security certification, or deployment readiness.
 
 ## Quick start
 
-```bash
-# Lint + sim (requires iverilog, verilator)
+Install Icarus Verilog, Verilator, Yosys, and Python 3.10+.
+
+```sh
 make lint
 make sim
-
-# Formal (requires sby + yosys + smtbmc)
-make formal
-
-# Python reference + emitter
 make ref
+make synth
 ```
 
-## Layout
+`make formal` is a separate target. Its harness and properties still require tool-compatibility and non-vacuity review; do not treat a successful simulation as a formal proof.
+
+## Repository layout
 
 ```
-masterbot/
-├── rtl/                  # synthesizable SystemVerilog / Verilog
-│   ├── masterbot_core.v      # FSM (stubbed to compile)
-│   ├── escalation_budget.v
-│   ├── req_encode.v
-│   ├── mem_crypto.v          # *** PLACEHOLDER — INSECURE ***
-│   ├── mem_bank.v
-│   ├── mem_ctrl.v
-│   ├── trace_serializer.v
-│   ├── masterbot_top.v
-│   └── masterbot_soc.v
-├── formal/
-│   ├── masterbot_formal.sv
-│   ├── masterbot.sby
-│   ├── cover_props.sv
-│   └── proof_dashboard.md
-├── tb/
-│   ├── tb_mem_ctrl.v
-│   └── tb_masterbot_full.v   # stub
-├── python/
-│   ├── model_emitter.py
-│   ├── memory_cli.py
-│   └── masterbot_ref.py      # golden reference stub
-├── docs/
-│   ├── calibration_study.md
-│   └── measurement.md
-├── Makefile
-├── synth.ys
-└── .github/workflows/ci.yml
+rtl/
+  masterbot_core.v       # policy FSM
+  masterbot_top.v        # FSM + budget + trace integration
+  escalation_budget.v   # turn/session escalation counters
+  trace_serializer.v    # fixed three-byte trace packet
+  masterbot_soc.v        # broader SoC integration (under hardening)
+  req_encode.v           # model-proposal tier encoder
+  mem_*.v                # memory subsystem (security limitations below)
+tb/
+  tb_masterbot_full.v    # directed core policy tests
+  tb_mem_ctrl.v          # memory controller tests
+python/
+  masterbot_ref.py       # turn-level policy reference
+  model_emitter.py       # model-side request proposal
+  memory_cli.py          # memory command parser
+formal/                  # SymbiYosys harness and property files
+docs/                    # bring-up plan, review, calibration, limitations
 ```
 
-## Critical security notes
+## Trace packet
 
-- `mem_crypto.v` implements only a multi-cycle XOR with a key slice. **Not encryption.**  
-  Replace with AES-128-GCM / ChaCha20-Poly1305 (authenticated) before production.
-- Tenant isolation, provenance gates (USER_STATED / USER_CONFIRMED only), and TTL are enforced in `mem_bank.v`.
-- Model-side secrecy (D8) remains outside the RTL boundary by design.
+The serializer emits one byte per cycle after a trace start:
 
-## Ship gate
+| Byte | Encoding |
+|---|---|
+| 0 | `{1'b1, intent[2:0], high_stakes, evidence_tier[1:0], memory_write}` |
+| 1 | `{verification[2:0], synth, safety[2:0], 1'b0}` |
+| 2 | `8'h5A` end marker |
 
-Run the calibration study (`docs/calibration_study.md`) and achieve ECE < 0.05 before enabling MED-tier escalation.
+The packet has no ready/backpressure input. The consumer must accept one byte per asserted `trace_valid` cycle.
 
-License: Apache-2.0 (or as you prefer).  
-This is research scaffolding, not production silicon.
+## Security and engineering limitations
+
+- `rtl/mem_crypto.v` is an XOR placeholder, **not encryption**. It provides no authenticated encryption, integrity, nonce management, or replay protection.
+- The broader SoC memory command path is not yet authorized end-to-end by the core decision.
+- The memory controller, tenant isolation, wipe behavior, TTL semantics, and Python command parser remain under hardening.
+- Model-side intent and entailment are untrusted inputs. The hardware enforces routing rules on those inputs; it cannot prove the model classified them correctly.
+- Calibration has not been fitted or evaluated on held-out data.
+- Formal proof, co-simulation, physical timing, area, and power results are not claimed unless accompanied by actual run artifacts.
+
+## Validation policy
+
+CI is configured to fail on lint, simulation, reference-model, or synthesis failures. Formal verification is reported separately until the current harness is validated against the selected SymbiYosys toolchain. Unexecuted checks must remain marked **NOT RUN**.
+
+This is a demo-grade research prototype, not a certified or production-ready security boundary.
