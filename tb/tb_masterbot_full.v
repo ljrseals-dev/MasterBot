@@ -70,6 +70,7 @@ module tb_masterbot_full;
             end
             // Let the serializer finish its three-byte packet.
             wait(trace_done);
+            @(posedge clk); // sample final byte and trace_done in monitor
             @(negedge clk);
         end
     endtask
