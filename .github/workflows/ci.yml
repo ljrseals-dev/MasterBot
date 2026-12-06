@@ -22,5 +22,7 @@ jobs:
         run: make sim
       - name: Python reference and bridge smoke checks
         run: make ref
+      - name: RTL/Python co-simulation
+        run: make cosim
       - name: Synthesize
         run: make synth
