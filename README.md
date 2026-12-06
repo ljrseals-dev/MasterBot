@@ -49,8 +49,15 @@ python/
   model_emitter.py       # model-side request proposal
   memory_cli.py          # memory command parser
 formal/                  # SymbiYosys harness and property files
-docs/                    # bring-up plan, review, calibration, limitations
+docs/                    # prompt, policy contract, bring-up plan, review, calibration
 ```
+
+## System prompt and policy contract
+
+- [MasterBot system prompt v1.2](docs/masterbot_system_prompt_v1.2.md)
+- [Executable policy contract v1](docs/policy_contract.md)
+
+The prompt is the model-side behavior contract. The policy contract is authoritative for deterministic RTL behavior; known gaps between the prompt and hardware remain explicit limitations.
 
 ## Trace packet
 
