@@ -134,15 +134,15 @@ module masterbot_core (
                             verif_trace <= V_FAIL;
                         end
                         2'd1: begin
-                            eff_tier <= (lat_tier > 0) ? lat_tier - 1'b1 : 2'd0;
+                            eff_tier <= (lat_tier > 2'd0) ? lat_tier - 1'b1 : 2'd0;
                             verif_trace <= V_PASS;
                         end
                         2'd2: begin
-                            eff_tier <= (lat_tier < 2) ? lat_tier + 1'b1 : 2'd2;
+                            eff_tier <= (lat_tier < 2'd2) ? lat_tier + 1'b1 : 2'd2;
                             verif_trace <= V_PASS;
                         end
                         default: begin
-                            eff_tier <= (lat_tier > 1) ? 2'd1 : lat_tier;
+                            eff_tier <= (lat_tier > 2'd1) ? 2'd1 : lat_tier;
                             verif_trace <= V_UNAVL;
                         end
                     endcase
