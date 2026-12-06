@@ -15,7 +15,7 @@ core_cover: depth 80
 smtbmc boolector
 
 [script]
-read -formal -sv ../rtl/masterbot_core.v ../rtl/escalation_budget.v ../rtl/trace_serializer.v ../rtl/masterbot_top.v masterbot_formal.sv
+read -formal -sv masterbot_core.v escalation_budget.v trace_serializer.v masterbot_top.v masterbot_formal.sv
 prep -top masterbot_formal
 
 [files]
