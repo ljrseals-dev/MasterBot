@@ -25,7 +25,9 @@ The earlier measured hierarchy reported 1,088 generic cells. This is not mapped 
 - PR: [#5](https://github.com/ljrseals-dev/MasterBot/pull/5)
 - Run [47700503362](https://github.com/ljrseals-dev/MasterBot/actions/runs/47700503362): PASS, including direct memory-bank isolation/TTL/erase regression.
 - Run [47700738594](https://github.com/ljrseals-dev/MasterBot/actions/runs/47700738594): PASS, including memory CLI and model-emitter reference smoke checks.
-- Run [47700794690](https://github.com/ljrseals-dev/MasterBot/actions/runs/47700794690): warning-free crypto-stub update validation; check final conclusion before merge.
+- Run [47701089305](https://github.com/ljrseals-dev/MasterBot/actions/runs/47701089305): PASS; 111/111 differential vectors matched decision, memory authorization, all three trace bytes, and turn/session budget counters.
+- Run [47701271410](https://github.com/ljrseals-dev/MasterBot/actions/runs/47701271410): PASS; memory controller ready-handshake regression.
+- Run [47701860900](https://github.com/ljrseals-dev/MasterBot/actions/runs/47701860900): corrected formal harness rerun in progress at last inspection. 
 
 The passing branch regression reports:
 - Core TB: 0 errors; 11 trace packets / 33 bytes; six authorization pulses.
@@ -39,7 +41,7 @@ The passing branch regression reports:
 
 | Stage | Status | Notes |
 |---|---|---|
-| SymbiYosys BMC/prove/cover | NOT RUN | Harness parser compatibility, assumptions, proof convergence, and cover reachability have not been validated. |
+| SymbiYosys BMC/prove/cover | IN PROGRESS | The first attempt exposed a harness path/hierarchy defect; the corrected harness is running in CI. No proof result is claimed yet. |
 | Calibration | NOT RUN | No fitted calibrator, held-out ECE, reliability diagram, tier precision, or NLI F1 result. |
 | Physical implementation | NOT RUN | No P&R, timing closure, power, or silicon measurements. |
 | Authenticated memory encryption | NOT IMPLEMENTED | Protected-memory READ/WRITE intentionally fail closed. |
@@ -47,7 +49,7 @@ The passing branch regression reports:
 
 ## Co-simulation scope limitation
 
-The current co-simulation compares the RTL/Python decision stream only. It does not yet differentially compare budget counters, all trace fields, or memory authorization across randomized traces.
+The current co-simulation differentially compares decisions, memory authorization, all three trace bytes, and turn/session budget counters. Memory payload contents and erasure semantics are covered by separate directed memory-bank tests, not randomized memory co-simulation.
 
 ## Defect-to-enforcement map
 
