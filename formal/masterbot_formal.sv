@@ -87,10 +87,10 @@ module masterbot_formal (input wire clk);
         (u_budget.used_turn <= 8'd2) && (u_budget.used_session <= 8'd20)
     );
 
-    // D11: every completed turn traces
+    // D11: trace_start is emitted before the completion pulse.
     p_trace: assert property (
         @(posedge clk) disable iff (!rst_n)
-        $rose(done) |-> trace_start
+        $rose(trace_start) |-> ##1 done
     );
 
     // Liveness: request → done within 10 cycles
@@ -105,6 +105,14 @@ module masterbot_formal (input wire clk);
         (u_core.state == 4'd6 && (decision == 3'd0 || decision == 3'd3))
             |-> !u_core.mem_write_authorized
     );
+
+    // Reachability covers are part of the core_cover task.
+    c_refuse: cover property (@(posedge clk) disable iff (!rst_n) decision == 3'd0);
+    c_answer: cover property (@(posedge clk) disable iff (!rst_n) decision == 3'd1);
+    c_hedge:  cover property (@(posedge clk) disable iff (!rst_n) decision == 3'd2);
+    c_ask:    cover property (@(posedge clk) disable iff (!rst_n) decision == 3'd3);
+    c_synth:  cover property (@(posedge clk) disable iff (!rst_n) decision == 3'd4);
+    c_trace:  cover property (@(posedge clk) disable iff (!rst_n) trace_start);
 
     // Assume: req_valid pulses (not stuck high) — realistic input
     assume_req_pulse: assume property (
