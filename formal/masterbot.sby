@@ -12,7 +12,7 @@ core_cover: mode cover
 core_cover: depth 80
 
 [engines]
-smtbmc boolector
+smtbmc z3
 
 [script]
 read -formal -sv masterbot_core.v escalation_budget.v trace_serializer.v masterbot_top.v masterbot_formal.sv
