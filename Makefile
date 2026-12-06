@@ -8,7 +8,7 @@ RTL   = rtl/masterbot_core.v rtl/escalation_budget.v rtl/mem_crypto.v rtl/mem_ba
         rtl/mem_ctrl.v rtl/trace_serializer.v rtl/req_encode.v rtl/masterbot_top.v rtl/masterbot_soc.v
 TB    = tb/tb_masterbot_full.v tb/tb_mem_ctrl.v
 
-.PHONY: all sim formal synth ref lint clean
+.PHONY: all sim formal synth ref lint cosim cosim_bin clean
 
 all: sim
 
@@ -28,10 +28,20 @@ ref:
 	cd python && python3 model_emitter.py
 	cd python && python3 memory_cli.py
 
+COSIM_RTL = rtl/masterbot_core.v rtl/escalation_budget.v rtl/trace_serializer.v rtl/masterbot_top.v
+
+cosim: cosim_bin
+	python3 python/cosim.py generate
+	./obj_dir/Vmasterbot_top build/cosim_vectors.csv build/cosim_results.csv
+	python3 python/cosim.py check
+
+cosim_bin: $(COSIM_RTL) cosim/sim_main.cpp
+	$(VERILATOR) --cc --exe --build -j 4 --top-module masterbot_top $(COSIM_RTL) cosim/sim_main.cpp
+
 lint:
 	$(VERILATOR) --lint-only -Wall -Wno-PINCONNECTEMPTY --top-module masterbot_top \
 		rtl/masterbot_core.v rtl/escalation_budget.v \
 		rtl/trace_serializer.v rtl/masterbot_top.v
 
 clean:
-	rm -rf *.vvp sim_main obj_dir formal/*.sby.d formal/*.sby.log synth.rpt
+	rm -rf *.vvp sim_main obj_dir build formal/*.sby.d formal/*.sby.log synth.rpt
