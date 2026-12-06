@@ -15,15 +15,12 @@ module mem_crypto #(
     input  wire                mode,
     input  wire                start,
     input  wire [DATA_W-1:0]   data_in,
-    output reg  [DATA_W-1:0]   data_out,
-    output reg                 valid,
-    output reg                 busy
+    output wire [DATA_W-1:0]   data_out,
+    output wire                valid,
+    output wire                busy
 );
-    wire unused_inputs = ^{clk, rst_n, key, entry_id, mode, start, data_in};
-    always @* begin
-        data_out = {DATA_W{1'b0}};
-        valid = 1'b0;
-        busy = 1'b0;
-    end
+    assign data_out = {DATA_W{1'b0}};
+    assign valid = 1'b0;
+    assign busy = 1'b0;
 endmodule
 `default_nettype wire
