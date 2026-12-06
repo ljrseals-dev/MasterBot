@@ -10,8 +10,9 @@ This runbook describes demo-prototype signals and triage. It is not a production
 | No `trace_done` after a decision | Trace serializer not clocked or trace-start wiring broken | Check the three-byte serializer path and trace-valid stream. |
 | `REFUSE` on malformed tier | Fail-closed invalid encoding | Correct the model-side tier mapping; do not weaken the hardware guard. |
 | Verification not performed | Cache hit, unavailable verifier, or exhausted budget | Inspect verification trace code and budget counters. |
-| Mutation command not accepted | No ANSWER/HEDGE authorization pulse or command not aligned | Synchronize the command with the one-cycle authorization pulse. |
-| Memory read rejected | Tenant mismatch, invalid provenance, expired entry, or missing entry | Check tenant/provenance/expiry metadata; do not bypass `rsp_error`. |
+| Mutation command not accepted | No ANSWER/HEDGE authorization pulse or command not aligned | Synchronize the command with the one-cycle authorization pulse and submit only when `mem_cmd_ready` is asserted. |
+| Protected memory READ/WRITE rejected | Protected storage is intentionally disabled pending authenticated encryption | Do not bypass `rsp_error`; do not store sensitive data in this prototype. |
+| DELETE/WIPE response | Erasure operation completed for the latched tenant/address scope | Verify the request identity and retain the response/trace evidence. |
 | SYNTH route selected | Missing tool + read-only + synthesis explicitly allowed | Confirm the sandbox is separately enforced by the host; RTL only gates route eligibility. |
 
 ## Suggested counters
@@ -28,4 +29,4 @@ These are suggested export names; no metrics exporter is implemented.
 
 ## Escalation
 
-Treat any discrepancy between RTL decision, memory authorization, and trace packet as a correctness defect. Preserve the exact branch SHA, CI run ID, simulator/tool versions, and failing vector. Do not describe the prototype as production-ready while crypto, memory command latching, formal proof, and calibration gates remain open.
+Treat any discrepancy between RTL decision, memory authorization, and trace packet as a correctness defect. Preserve the exact branch SHA, CI run ID, simulator/tool versions, and failing vector. Do not describe the prototype as production-ready while formal proof and calibration gates remain open.

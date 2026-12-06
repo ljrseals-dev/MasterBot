@@ -40,11 +40,11 @@ module masterbot_soc (
     output wire [1:0]            rsp_prov, rsp_conf,
     output wire                  trace_valid, trace_last, trace_done,
     output wire [7:0]            trace_byte,
-    output wire                  mem_write_authorized
+    output wire                  mem_write_authorized,
+    output wire                  mem_cmd_ready
 );
-    // Tier from encoder
     wire [1:0] req_weakest_tier, encoded_tier;
-    wire       cap_medium;
+    wire cap_medium;
     assign req_weakest_tier = (cap_medium && encoded_tier == 2'd2) ? 2'd1 : encoded_tier;
 
     req_encode u_enc (
@@ -58,11 +58,13 @@ module masterbot_soc (
         .cap_medium(cap_medium)
     );
 
-    wire        bud_allow, bud_consume, turn_start;
-    wire        core_trace_start, core_trace_hs, core_trace_synth, core_trace_mw;
-    wire [2:0]  core_trace_intent, core_trace_verification, core_trace_safety;
-    wire [1:0]  core_trace_tier;
-    wire        mem_cmd_authorized = cmd_valid && ((cmd == 2'd1) || mem_write_authorized);
+    wire bud_allow, bud_consume, turn_start;
+    wire core_trace_start, core_trace_hs, core_trace_synth, core_trace_mw;
+    wire [2:0] core_trace_intent, core_trace_verification, core_trace_safety;
+    wire [1:0] core_trace_tier;
+    wire mem_ctrl_ready;
+    wire mem_cmd_authorized = cmd_valid && ((cmd == 2'd1) || mem_write_authorized);
+    assign mem_cmd_ready = mem_ctrl_ready && ((cmd == 2'd1) || mem_write_authorized);
 
     escalation_budget #(.TURN_MAX(8'd2), .SESSION_MAX(8'd20)) u_budget (
         .clk(clk), .rst_n(rst_n), .turn_start(turn_start),
@@ -90,9 +92,10 @@ module masterbot_soc (
 
     mem_ctrl #(.DATA_W(64), .DEPTH(64), .TENANT_W(8), .TTL_W(16)) u_mem (
         .clk(clk), .rst_n(rst_n), .tenant_dek(tenant_dek),
-        .cmd_valid(mem_cmd_authorized), .cmd(cmd), .cmd_addr(cmd_addr),
-        .cmd_data(cmd_data), .cmd_prov(cmd_prov), .cmd_conf(cmd_conf),
-        .cmd_ttl(cmd_ttl), .cmd_tenant(cmd_tenant), .now_tick(now_tick),
+        .cmd_valid(mem_cmd_authorized), .cmd_ready(mem_ctrl_ready),
+        .cmd(cmd), .cmd_addr(cmd_addr), .cmd_data(cmd_data),
+        .cmd_prov(cmd_prov), .cmd_conf(cmd_conf), .cmd_ttl(cmd_ttl),
+        .cmd_tenant(cmd_tenant), .now_tick(now_tick),
         .rsp_valid(rsp_valid), .rsp_data(rsp_data),
         .rsp_prov(rsp_prov), .rsp_conf(rsp_conf), .rsp_error(rsp_error)
     );

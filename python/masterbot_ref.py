@@ -33,7 +33,7 @@ class Request:
     tool_missing: bool = False
     tool_readonly: bool = False
     synth_allowed: bool = False
-    verification_result: int = 3  # 0=NO, 1=WEAK, 2=YES, 3=UNAVAILABLE
+    verification_result: int = 3
     cache_hit: bool = False
 
 
@@ -132,7 +132,8 @@ def step(req: Request, budget: Budget) -> tuple[Decision, dict]:
         "tier": tier,
         "verification": trace_verification,
         "synth": synth,
-        "safety": 5 if req.high_stakes and not req.verification_available else safety,
+        # RTL safety codes are NONE=0, POLICY_BLOCK=3, INVALID_TIER=4.
+        "safety": safety,
         "memory_write": decision in (Decision.ANSWER, Decision.HEDGE),
     }
 

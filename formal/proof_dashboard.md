@@ -1,29 +1,24 @@
-# Proof dashboard (fill in by running `make formal`)
+# Proof dashboard
 
-| Property | Engine | Depth | Status | Wall clock |
-|---|---|---|---|---|
-| p_safety    | smtbmc k-ind | 15 | __ | __ |
-| p_entail    | smtbmc k-ind | 15 | __ | __ |
-| p_synth     | smtbmc k-ind | 15 | __ | __ |
-| p_budget    | smtbmc k-ind | 15 | __ | __ |
-| p_trace     | smtbmc k-ind | 15 | __ | __ |
-| p_live      | smtbmc k-ind | 15 | __ | __ |
-| p_mem_gate  | smtbmc k-ind | 15 | __ | __ |
-| c_refuse    | smtbmc cover | 40 | __ | __ |
-| c_synth     | smtbmc cover | 40 | __ | __ |
-| c_budget_used | smtbmc cover | 40 | __ | __ |
-| c_trace_fired | smtbmc cover | 40 | __ | __ |
+**Current status: NOT RUN.** The repository's SBY harness has not yet been validated for parser compatibility, assumptions, proof convergence, or cover reachability. Do not treat directed simulation or co-simulation as formal proof.
 
-## What "proven" would mean
+| Property | Source assertion | Status | Run / evidence |
+|---|---|---|---|
+| Hard-block precedence | `p_safety` | NOT RUN | — |
+| Invalid tier fail-closed | `p_invalid_tier` | NOT RUN | — |
+| Verification NO lowers tier | `p_entail` | NOT RUN | — |
+| Synthesis eligibility | `p_synth` | NOT RUN | — |
+| Turn/session budget bounds | `p_budget` | NOT RUN | — |
+| Trace ordering | `p_trace` | NOT RUN | — |
+| Request completion bound | `p_live` | NOT RUN | — |
+| Memory authorization gate | `p_mem_gate`, `p_mem_auth`, `p_synth_readonly` | NOT RUN | — |
+| Decision reachability | `c_refuse`, `c_answer`, `c_hedge`, `c_ask`, `c_synth` | NOT RUN | — |
+| Trace / budget / authorization reachability | `c_trace`, `c_budget_used`, `c_write_auth` | NOT RUN | — |
 
-- **p_safety** proven: for *all reachable states*, hard-block input forces REFUSE in DECIDE. Not "in the 9 directed tests" — for **all inputs at all times**.
-- **p_budget** proven: regardless of user behavior across a session, `used_session ≤ 20`.
-- **p_live** proven: bounded liveness — every accepted request terminates within 10 cycles.
+## Required validation before marking a property proven
 
-## What "cover" would mean
-
-Cover traces are **proofs of non-vacuity**. Without them, a `prove` task that returns PASS on `p_synth` might be proving a property that is never exercised. `c_synth` proves the SYNTH path is actually reachable.
-
-## Empirical expectation
-
-On a 2.5 GHz desktop with z3: core_prove ≈ 30–90 s, core_cover ≈ 3–10 s. On CI (GitHub Actions runner): 2–5 min total. If any proof times out, reduce depth to 10 and retry, then bisect the failing property.
+- Record exact Yosys, SymbiYosys, and SMT solver versions.
+- Run each BMC/prove/cover task and retain complete logs and traces.
+- Review assumptions for overconstraint and prove the intended paths are reachable.
+- Check that every assertion is actually elaborated by the selected toolchain.
+- Record timeout/unknown/failure distinctly; never convert them to PASS.

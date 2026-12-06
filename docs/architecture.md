@@ -24,7 +24,13 @@ The RTL owns deterministic routing and authorization. Hardware does not establis
 - `masterbot_soc.v`: request encoder, policy core, budget, memory command gate, and trace serializer.
 - `trace_serializer.v`: atomic payload capture and three-byte packet emission.
 - `req_encode.v`: deterministic model-proposal tier encoder.
-- `mem_ctrl.v`, `mem_bank.v`, `mem_crypto.v`: broader memory path; crypto remains a placeholder.
+- `mem_ctrl.v`: latches command/address/tenant; exposes a ready handshake; rejects protected READ/WRITE; retains DELETE/WIPE.
+- `mem_bank.v`: tenant/provenance/TTL gates and data/metadata scrubbing.
+- `mem_crypto.v`: fail-closed unsupported compatibility stub; not connected as an encryption path.
+
+## Memory safety posture
+
+Protected storage is disabled. The memory controller cannot accept plaintext writes or return stored plaintext until an authenticated-encryption implementation, tag verification, nonce uniqueness, key lifecycle, and negative authentication tests have been integrated and independently validated. DELETE/WIPE remain available for erasure, using command identity captured at acceptance. The current one-cycle wipe is limited to the 64-entry demo configuration.
 
 ## Trace protocol
 
