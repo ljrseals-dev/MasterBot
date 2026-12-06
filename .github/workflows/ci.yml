@@ -12,7 +12,11 @@ jobs:
       - name: Install RTL tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y iverilog verilator yosys python3 python3-pip
+          sudo apt-get install -y iverilog verilator yosys python3 python3-pip boolector
+      - name: Install SymbiYosys
+        run: |
+          git clone --depth 1 https://github.com/YosysHQ/sby.git /tmp/sby
+          sudo make -C /tmp/sby install
       - name: Install Python dependencies
         run: |
           python3 -m pip install --break-system-packages numpy scikit-learn
@@ -24,5 +28,7 @@ jobs:
         run: make ref
       - name: RTL/Python co-simulation
         run: make cosim
+      - name: Formal BMC, proof, and non-vacuity cover
+        run: make formal
       - name: Synthesize
         run: make synth
