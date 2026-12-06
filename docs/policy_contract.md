@@ -44,7 +44,7 @@ SYNTH is a read-only adaptive-synthesis route. It is never authorized to write m
 
 Only ANSWER and HEDGE assert `mem_write_authorized`. The core emits a one-cycle authorization pulse in DECIDE. In `masterbot_soc`, memory mutations are gated by this pulse; READ requests may reach the controller without it.
 
-The memory controller captures command, address, and tenant identity at acceptance. It does not queue commands and has no ready/accept handshake. **Protected READ and WRITE are rejected with `rsp_error=1` and zeroed response data** because authenticated encryption and tag verification are not implemented. DELETE and WIPE remain available as erasure operations. The current wipe implementation is one-cycle O(DEPTH) and is intended only for the 64-entry demo configuration.
+The memory controller captures command, address, and tenant identity at acceptance and exposes `cmd_ready`; `masterbot_soc` exposes `mem_cmd_ready`, which is asserted only when the controller is idle and the current command is authorized. Commands are not queued. **Protected READ and WRITE are rejected with `rsp_error=1` and zeroed response data** because authenticated encryption and tag verification are not implemented. DELETE and WIPE remain available as erasure operations. The current wipe implementation is one-cycle O(DEPTH) and is intended only for the 64-entry demo configuration.
 
 ## Trace
 
