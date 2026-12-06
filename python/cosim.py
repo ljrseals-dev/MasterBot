@@ -1,4 +1,4 @@
-"""Generate shared RTL/Python vectors and compare Verilator decisions.
+"""Generate shared RTL/Python vectors and compare decisions, auth, trace, budget.
 
 Usage:
   python3 python/cosim.py generate
@@ -41,20 +41,29 @@ CASES = [
 ]
 
 
-def fields(request: Request) -> list[int]:
+def input_fields(request: Request) -> list[int]:
     return [
-        request.intent,
-        int(request.high_stakes),
-        int(request.hard_block),
-        int(request.soft_block),
-        request.tier,
-        int(request.verification_available),
-        int(request.tool_missing),
-        int(request.tool_readonly),
-        int(request.synth_allowed),
-        request.verification_result,
+        request.intent, int(request.high_stakes), int(request.hard_block),
+        int(request.soft_block), request.tier, int(request.verification_available),
+        int(request.tool_missing), int(request.tool_readonly),
+        int(request.synth_allowed), request.verification_result,
         int(request.cache_hit),
     ]
+
+
+def trace_bytes(request: Request, trace: dict) -> tuple[int, int, int]:
+    byte0 = (
+        0x80 | ((trace["intent"] & 0x7) << 4)
+        | (int(request.high_stakes) << 3)
+        | ((trace["tier"] & 0x3) << 1)
+        | int(trace["memory_write"])
+    )
+    byte1 = (
+        (int(trace["verification"]) << 5)
+        | (int(trace["synth"]) << 4)
+        | ((int(trace["safety"]) & 0x7) << 1)
+    )
+    return byte0, byte1, 0x5A
 
 
 def generate() -> None:
@@ -79,9 +88,17 @@ def generate() -> None:
     with VECTORS.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         for request in requests:
-            expected, _trace = step(request, budget)
-            writer.writerow(fields(request) + [int(expected)])
-    print(f"Generated {len(requests)} shared vectors (11 directed + 100 seeded random): {VECTORS.relative_to(ROOT)}")
+            expected, trace = step(request, budget)
+            writer.writerow(
+                input_fields(request)
+                + [int(expected), int(trace["memory_write"])]
+                + list(trace_bytes(request, trace))
+                + [budget.used_turn, budget.used_session]
+            )
+    print(
+        f"Generated {len(requests)} shared vectors "
+        f"(11 directed + 100 seeded random): {VECTORS.relative_to(ROOT)}"
+    )
 
 
 def check() -> None:
@@ -92,19 +109,28 @@ def check() -> None:
     with RESULTS.open(newline="", encoding="utf-8") as handle:
         results = list(csv.reader(handle))
 
-    expected = [int(row[11]) for row in vectors]
-    actual = [int(row[1]) for row in results]
-    if len(actual) != len(expected):
-        raise SystemExit(f"FAIL: RTL returned {len(actual)} rows; expected {len(expected)}")
+    if len(results) != len(vectors):
+        raise SystemExit(f"FAIL: RTL returned {len(results)} rows; expected {len(vectors)}")
+
+    labels = (
+        "decision", "memory authorization", "trace byte 0", "trace byte 1",
+        "trace end marker", "turn budget", "session budget",
+    )
     mismatches = []
-    for index, (want, got) in enumerate(zip(expected, actual)):
-        if want != got:
-            mismatches.append((index, Decision(want).name, got))
+    for index, (expected_row, actual_row) in enumerate(zip(vectors, results)):
+        expected = [int(value) for value in expected_row[11:18]]
+        actual = [int(value) for value in actual_row[1:8]]
+        for label, want, got in zip(labels, expected, actual):
+            if want != got:
+                mismatches.append((index, label, want, got))
     if mismatches:
-        for index, want, got in mismatches:
-            print(f"FAIL row {index}: RTL={got}, Python={want}")
-        raise SystemExit(f"FAIL: {len(mismatches)} co-simulation mismatches")
-    print(f"PASS: Verilator RTL matches Python reference ({len(expected)}/{len(expected)} vectors)")
+        for index, label, want, got in mismatches:
+            print(f"FAIL row {index} {label}: RTL={got}, Python={want}")
+        raise SystemExit(f"FAIL: {len(mismatches)} co-simulation field mismatches")
+    print(
+        f"PASS: RTL matches Python decisions, authorization, trace, and budget "
+        f"({len(vectors)}/{len(vectors)} vectors)"
+    )
 
 
 if __name__ == "__main__":
