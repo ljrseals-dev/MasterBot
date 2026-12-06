@@ -15,7 +15,9 @@ module masterbot_top (
     output wire trace_valid,
     output wire [7:0] trace_byte,
     output wire trace_last, trace_done,
-    output wire mem_write_authorized
+    output wire mem_write_authorized,
+    output wire [7:0] budget_used_turn,
+    output wire [7:0] budget_used_session
 );
     wire bud_allow, bud_consume, turn_start;
     wire trace_start, trace_high_stakes, trace_synth, trace_memory_write;
@@ -26,7 +28,8 @@ module masterbot_top (
         .clk(clk), .rst_n(rst_n),
         .turn_start(turn_start), .session_reset(1'b0),
         .consume(bud_consume), .allow(bud_allow),
-        .exhausted(), .used_turn(), .used_session()
+        .exhausted(), .used_turn(budget_used_turn),
+        .used_session(budget_used_session)
     );
 
     masterbot_core u_core (
