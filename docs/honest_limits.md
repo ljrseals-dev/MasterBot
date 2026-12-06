@@ -9,7 +9,7 @@ The latest successful run on the current main merge is GitHub Actions run 476997
 - Verilator lint: PASS.
 - Icarus core and memory simulations: PASS.
 - Python reference and bridge smoke checks: PASS.
-- RTL/Python co-simulation: PASS, 111/111 shared vectors.
+- RTL/Python co-simulation: PASS, 111/111 shared vectors across decision, memory authorization, three trace bytes, and turn/session budget counters (branch CI).
 - Yosys generic synthesis: PASS. The earlier measured hierarchy reported 1,088 generic cells; this is not mapped area, timing, power, or physical implementation data.
 
 The run did not execute formal verification or calibration.
