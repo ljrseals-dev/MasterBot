@@ -39,7 +39,8 @@ module masterbot_soc (
     output wire [63:0]           rsp_data,
     output wire [1:0]            rsp_prov, rsp_conf,
     output wire                  trace_valid, trace_last, trace_done,
-    output wire [7:0]            trace_byte
+    output wire [7:0]            trace_byte,
+    output wire                  mem_write_authorized
 );
     // Tier from encoder
     wire [1:0] req_weakest_tier, encoded_tier;
@@ -57,7 +58,6 @@ module masterbot_soc (
         .cap_medium(cap_medium)
     );
 
-    wire        mem_write_authorized;
     wire        bud_allow, bud_consume, turn_start;
     wire        core_trace_start, core_trace_hs, core_trace_synth, core_trace_mw;
     wire [2:0]  core_trace_intent, core_trace_verification, core_trace_safety;
