@@ -12,6 +12,7 @@ MasterBot separates model proposals from deterministic authorization. The model 
 - Adaptive synthesis is permitted only when a tool is missing, the proposed operation is read-only, and synthesis is explicitly allowed.
 - Memory-write authorization is asserted only for ANSWER and HEDGE decisions. SYNTH is read-only.
 - The top-level wrapper connects the decision trace serializer.
+- The SoC wrapper now connects the real escalation budget and decision trace; WRITE, DELETE, and WIPE commands are gated by the core's one-cycle ANSWER/HEDGE authorization pulse.
 - The Python reference model expresses the same turn-level policy contract.
 
 These statements describe the intended RTL behavior. They are not a claim of formal proof, security certification, or deployment readiness.
@@ -66,7 +67,7 @@ The packet has no ready/backpressure input. The consumer must accept one byte pe
 ## Security and engineering limitations
 
 - `rtl/mem_crypto.v` is an XOR placeholder, **not encryption**. It provides no authenticated encryption, integrity, nonce management, or replay protection.
-- The broader SoC memory command path is not yet authorized end-to-end by the core decision.
+- The memory command interface has no ready/accept handshake and uses live command fields during multi-cycle operations; mutating commands must be synchronized to the authorization pulse and must not be held across controller re-entry.
 - The memory controller, tenant isolation, wipe behavior, TTL semantics, and Python command parser remain under hardening.
 - Model-side intent and entailment are untrusted inputs. The hardware enforces routing rules on those inputs; it cannot prove the model classified them correctly.
 - Calibration has not been fitted or evaluated on held-out data.
