@@ -85,9 +85,9 @@ module masterbot_formal(input wire clk);
             if (mem_write_authorized)
                 assert(decision == 3'd1 || decision == 3'd2);
             if (trace_last)
-                assert(trace_byte == 8'h5A);
-            if (trace_valid)
-                assert(!busy || trace_done || trace_byte != 8'h00);
+                assert(trace_valid && trace_byte == 8'h5A);
+            if (trace_done)
+                assert(trace_valid && trace_last && trace_byte == 8'h5A);
 
             // Reachability / non-vacuity covers.
             cover(done && decision == 3'd0);
