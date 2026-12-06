@@ -1,6 +1,6 @@
 # Policy contract v1
 
-**Status:** implemented in the policy-core feature branch; execution evidence pending.
+**Status:** policy core and turn-level reference are implemented; formal proof remains NOT RUN.
 
 ## Request acceptance
 
@@ -38,11 +38,13 @@ If the budget is exhausted, verification is skipped and the request follows the 
 
 The top-level budget is configured for at most 2 verification operations per turn and 20 per session. The turn counter resets on each accepted request; the session counter resets only on hardware reset in the current top-level integration. There is no software session-reset input at the top level yet.
 
-## Synthesis and writes
+## Synthesis and memory
 
 SYNTH is a read-only adaptive-synthesis route. It is never authorized to write memory.
 
-Only ANSWER and HEDGE assert `mem_write_authorized`. SYNTH is read-only. The core emits a one-cycle authorization pulse in DECIDE. In `masterbot_soc`, READ commands may proceed without this pulse; WRITE, DELETE, and WIPE commands are gated by it. A mutating command must be presented for the authorization cycle. The memory command interface has no ready/accept handshake, so callers must not hold a command valid across the controller's return to IDLE.
+Only ANSWER and HEDGE assert `mem_write_authorized`. The core emits a one-cycle authorization pulse in DECIDE. In `masterbot_soc`, memory mutations are gated by this pulse; READ requests may reach the controller without it.
+
+The memory controller captures command, address, and tenant identity at acceptance. It does not queue commands and has no ready/accept handshake. **Protected READ and WRITE are rejected with `rsp_error=1` and zeroed response data** because authenticated encryption and tag verification are not implemented. DELETE and WIPE remain available as erasure operations. The current wipe implementation is one-cycle O(DEPTH) and is intended only for the 64-entry demo configuration.
 
 ## Trace
 
@@ -51,6 +53,6 @@ A completed decision starts a three-byte trace packet. The serializer captures t
 ## Explicit non-claims
 
 - The model's intent, safety, and entailment classifications are not proven by hardware.
-- The XOR memory placeholder is not cryptography.
-- This policy contract does not establish tenant isolation, authenticated storage, regulatory compliance, or physical implementation performance.
+- Protected-memory storage is unsupported; no authenticated storage or cryptographic confidentiality is claimed.
+- This policy contract does not establish regulatory compliance or physical implementation performance.
 - Simulation, formal proof, co-simulation, and synthesis are only complete when actual tool runs and their logs are recorded.
