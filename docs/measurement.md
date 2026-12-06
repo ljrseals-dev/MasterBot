@@ -1,38 +1,44 @@
 # Measurement and verification dashboard
 
-## Executed evidence
+## Executed evidence on main
 
-The latest completed full CI run including the co-simulation target:
+The latest successful main-branch validation before the memory-hardening PR:
 
-- Commit: `a2b910d489f2a0aee60f0c91cc0b7fcbb3901fe3`
-- GitHub Actions run: [47698878466](https://github.com/ljrseals-dev/MasterBot/actions/runs/47698095541)
-- Result: PASS for every configured job step.
+- Commit: `08dcdcd2e4fcb930a3087ee308ea0f21eaebce16`
+- GitHub Actions run: [47700307887](https://github.com/ljrseals-dev/MasterBot/actions/runs/47700307887)
+- Run number: 115
+- Result: PASS for all configured steps.
 
 | Stage | Command | Result | Evidence |
 |---|---|---|---|
-| RTL lint | `make lint` | PASS | Verilator 5.020, top `masterbot_top` |
-| Core + memory simulation | `make sim` | PASS | Icarus 12.0; core 0 errors, memory 0 errors |
-| Decision coverage | Directed testbench | PASS | REFUSE=2, ANSWER=3, HEDGE=3, ASK=2, SYNTH=1 |
-| Trace | Directed testbench | PASS | 11 packets, 33 bytes |
-| Memory authorization | Directed testbench | PASS | 6 ANSWER/HEDGE pulses; SYNTH/ASK/REFUSE do not authorize |
-| Python reference | `make ref` | PASS | 11/11 policy vectors |
-| Generic synthesis | `make synth` | PASS | Yosys 0.33; SoC hierarchy 1,088 generic cells |
+| RTL lint | `make lint` | PASS | Verilator, top `masterbot_top` |
+| Core + memory simulation | `make sim` | PASS | Icarus; core and original memory-controller tests |
+| Python reference / bridge | `make ref` | PASS | CLI smoke checks and 11 policy vectors |
+| RTL/Python co-simulation | `make cosim` | PASS | 111/111 shared vectors (11 directed + 100 seeded random) |
+| Generic synthesis | `make synth` | PASS | Yosys generic-cell statistics only |
 
-The 1,088 generic-cell result is a Yosys synthesis statistic only. It is not a mapped area, FPGA utilization, fmax, power, or physical-design result.
+The earlier measured hierarchy reported 1,088 generic cells. This is not mapped area, FPGA utilization, fmax, power, or physical-design evidence.
+
+## Memory-hardening branch validation
+
+- Branch: `engineering/issue-1-memory-hardening`
+- PR: [#5](https://github.com/ljrseals-dev/MasterBot/pull/5)
+- Latest run including the direct memory-bank isolation/TTL/erase regression: [47700503362](https://github.com/ljrseals-dev/MasterBot/actions/runs/47700503362)
+- Status: check GitHub Actions for the final run conclusion before merging.
 
 ## Pending / not run
 
 | Stage | Status | Notes |
 |---|---|---|
-| Verilator/Python co-simulation | PASS | 111/111 shared vectors matched (11 directed + 100 seeded random). |
-| SymbiYosys BMC/prove/cover | NOT RUN | Harness updated, but no formal tool execution is claimed. |
+| SymbiYosys BMC/prove/cover | NOT RUN | Harness parser compatibility, assumptions, proof convergence, and cover reachability have not been validated. |
 | Calibration | NOT RUN | No fitted calibrator, held-out ECE, reliability diagram, tier precision, or NLI F1 result. |
 | Physical implementation | NOT RUN | No P&R, timing closure, power, or silicon measurements. |
-| Security validation of memory crypto | BLOCKED | Current XOR placeholder is not encryption. |
+| Authenticated memory encryption | NOT IMPLEMENTED | Protected-memory READ/WRITE intentionally fail closed. |
+| Independent security review | NOT RUN | No security certification or production approval is claimed. |
 
 ## Decision coverage contract
 
-The directed RTL testbench requires at least one hit in each decision bucket. Current measured hits are shown above. It also requires 11 completed trace packets, 33 trace bytes, and six memory-write authorization pulses.
+The directed RTL testbench requires at least one hit in each decision bucket. The last reported core run covered REFUSE, ANSWER, HEDGE, ASK, and SYNTH, emitted 11 trace packets / 33 bytes, and checked six memory-write authorization pulses. Simulation coverage is not formal proof.
 
 ## Defect-to-enforcement map
 
@@ -40,7 +46,7 @@ The directed RTL testbench requires at least one hit in each decision bucket. Cu
 |---|---|---|
 | D1 — evidence tiers | Tier input and encoder; no softmax port | Lint/elaboration only |
 | D2 — synthesis gate | Missing-tool + read-only + explicitly allowed checks | Directed route test; formal NOT RUN |
-| D3 — memory provenance | Read-valid gate in memory bank | Memory directed test |
+| D3 — memory provenance | Read-valid gate in memory bank; protected READ/WRITE disabled in controller | Memory-bank regression; branch CI pending |
 | D4 — verification result | NO forces LOW; routing to ASK/HEDGE | Directed test; formal NOT RUN |
 | D5 — escalation budget | Saturating per-turn/session counters | Lint/simulation; formal NOT RUN |
 | D6 — policy constants | Explicit tier encoder and policy contract | Directed vectors; drift prevention remains open |
