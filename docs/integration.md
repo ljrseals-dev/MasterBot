@@ -10,9 +10,9 @@ The trace outputs are independent of `done`. Consume each byte when `trace_valid
 
 `masterbot_soc` additionally accepts model-side calibration/evidence inputs and memory commands. The encoder's `cap_medium` output is applied to the encoded tier before it reaches the core.
 
-READ commands pass through the memory command gate. WRITE, DELETE, and WIPE require the core's one-cycle ANSWER/HEDGE authorization pulse, exposed as `mem_write_authorized`. Present a mutating command for that authorization cycle only. Because the memory controller has no ready signal, the host must also know the controller is idle; a command presented while it is busy may be dropped. The memory controller has no ready/accept handshake; do not hold command-valid across controller re-entry.
+The core's one-cycle ANSWER/HEDGE authorization pulse gates memory mutations. READ commands may reach the controller without this pulse. However, **protected READ and WRITE operations are currently unsupported and return `rsp_error=1` with zeroed data** because there is no authenticated-encryption implementation or tag verification. Do not treat the memory subsystem as protected storage.
 
-All command fields must remain stable for the full multi-cycle memory transaction because the current controller does not latch the command packet on acceptance. This is a known integration limitation.
+The controller captures command, address, and tenant identity on acceptance. DELETE and WIPE use those latched fields for the erasure operation. The controller has no ready/accept handshake or queue; submit commands only while it is idle and pulse `cmd_valid` for one cycle. Commands presented while busy may be dropped.
 
 ## Reset and clock
 
@@ -23,4 +23,4 @@ All command fields must remain stable for the full multi-cycle memory transactio
 
 ## Security boundary
 
-`mem_crypto.v` is an XOR placeholder, not encryption. Do not connect this memory path to sensitive or production data. Authenticated encryption, tag verification, nonce management, key lifecycle, and incremental tenant wipe remain separate engineering work.
+Protected memory is disabled. `mem_crypto.v` is a fail-closed compatibility stub, not encryption. Do not connect this memory path to sensitive or production data. Authenticated encryption, tag verification, nonce management, and key lifecycle must be implemented and independently validated before enabling READ/WRITE.
