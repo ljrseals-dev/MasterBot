@@ -29,7 +29,9 @@ ref:
 	cd python && python3 memory_cli.py
 
 lint:
-	$(VERILATOR) --lint-only -Wall $(RTL)
+	$(VERILATOR) --lint-only -Wall --top-module masterbot_top \
+		rtl/masterbot_core.v rtl/escalation_budget.v \
+		rtl/trace_serializer.v rtl/masterbot_top.v
 
 clean:
 	rm -rf *.vvp sim_main obj_dir formal/*.sby.d formal/*.sby.log synth.rpt
