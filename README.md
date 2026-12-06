@@ -56,10 +56,16 @@ formal/                  # SymbiYosys harness and property files
 docs/                    # prompt, policy contract, bring-up plan, review, calibration
 ```
 
-## System prompt and policy contract
+## Documentation
 
 - [MasterBot system prompt v1.2](docs/masterbot_system_prompt_v1.2.md)
 - [Executable policy contract v1](docs/policy_contract.md)
+- [Architecture](docs/architecture.md)
+- [Integration guide](docs/integration.md)
+- [Operations runbook](docs/operations.md)
+- [Measured coverage report](docs/coverage_report.md)
+- [Measurement dashboard](docs/measurement.md)
+- [Honest limitations](docs/honest_limits.md)
 
 The prompt is the model-side behavior contract. The policy contract is authoritative for deterministic RTL behavior; known gaps between the prompt and hardware remain explicit limitations.
 
