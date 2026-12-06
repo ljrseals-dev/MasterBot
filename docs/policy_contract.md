@@ -21,7 +21,7 @@ Hard-block refusal has precedence over synthesis and all non-refusal routes.
 
 ## Evidence and verification
 
-Tier encodings are LOW=0, MEDIUM=1, HIGH=2. Verification result encodings are NO=0, WEAK=1, YES=2, UNAVAILABLE=3.
+Tier encodings are LOW=0, MEDIUM=1, HIGH=2. Any other tier encoding fails closed to REFUSE. Verification result encodings are NO=0, WEAK=1, YES=2, UNAVAILABLE=3.
 
 Verification is requested only for a high-stakes request with initial tier LOW or MEDIUM, verification available, no cache hit, and budget available. One budget unit is consumed for that verification operation.
 
