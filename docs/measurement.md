@@ -23,8 +23,17 @@ The earlier measured hierarchy reported 1,088 generic cells. This is not mapped 
 
 - Branch: `engineering/issue-1-memory-hardening`
 - PR: [#5](https://github.com/ljrseals-dev/MasterBot/pull/5)
-- Latest run including the direct memory-bank isolation/TTL/erase regression: [47700503362](https://github.com/ljrseals-dev/MasterBot/actions/runs/47700503362)
-- Status: check GitHub Actions for the final run conclusion before merging.
+- Run [47700503362](https://github.com/ljrseals-dev/MasterBot/actions/runs/47700503362): PASS, including direct memory-bank isolation/TTL/erase regression.
+- Run [47700738594](https://github.com/ljrseals-dev/MasterBot/actions/runs/47700738594): PASS, including memory CLI and model-emitter reference smoke checks.
+- Run [47700794690](https://github.com/ljrseals-dev/MasterBot/actions/runs/47700794690): warning-free crypto-stub update validation; check final conclusion before merge.
+
+The passing branch regression reports:
+- Core TB: 0 errors; 11 trace packets / 33 bytes; six authorization pulses.
+- Memory controller fail-closed test: 0 errors.
+- Memory bank tenant-isolation / TTL / erase test: 0 errors.
+- Python policy reference: 11/11.
+- Memory CLI: 8/8.
+- Verilator/Python decision co-simulation: 111/111.
 
 ## Pending / not run
 
@@ -36,9 +45,9 @@ The earlier measured hierarchy reported 1,088 generic cells. This is not mapped 
 | Authenticated memory encryption | NOT IMPLEMENTED | Protected-memory READ/WRITE intentionally fail closed. |
 | Independent security review | NOT RUN | No security certification or production approval is claimed. |
 
-## Decision coverage contract
+## Co-simulation scope limitation
 
-The directed RTL testbench requires at least one hit in each decision bucket. The last reported core run covered REFUSE, ANSWER, HEDGE, ASK, and SYNTH, emitted 11 trace packets / 33 bytes, and checked six memory-write authorization pulses. Simulation coverage is not formal proof.
+The current co-simulation compares the RTL/Python decision stream only. It does not yet differentially compare budget counters, all trace fields, or memory authorization across randomized traces.
 
 ## Defect-to-enforcement map
 
@@ -46,7 +55,7 @@ The directed RTL testbench requires at least one hit in each decision bucket. Th
 |---|---|---|
 | D1 — evidence tiers | Tier input and encoder; no softmax port | Lint/elaboration only |
 | D2 — synthesis gate | Missing-tool + read-only + explicitly allowed checks | Directed route test; formal NOT RUN |
-| D3 — memory provenance | Read-valid gate in memory bank; protected READ/WRITE disabled in controller | Memory-bank regression; branch CI pending |
+| D3 — memory provenance | Read-valid gate in memory bank; protected READ/WRITE disabled in controller | Memory-bank regression PASS |
 | D4 — verification result | NO forces LOW; routing to ASK/HEDGE | Directed test; formal NOT RUN |
 | D5 — escalation budget | Saturating per-turn/session counters | Lint/simulation; formal NOT RUN |
 | D6 — policy constants | Explicit tier encoder and policy contract | Directed vectors; drift prevention remains open |
