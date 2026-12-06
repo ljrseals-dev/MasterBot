@@ -39,11 +39,13 @@ module masterbot_soc (
     output wire [63:0]           rsp_data,
     output wire [1:0]            rsp_prov, rsp_conf,
     output wire                  trace_valid, trace_last, trace_done,
-    output wire [7:0]            trace_byte
+    output wire [7:0]            trace_byte,
+    output wire                  mem_write_authorized
 );
     // Tier from encoder
-    wire [1:0] req_weakest_tier;
-    wire       verify_hint, cap_medium;
+    wire [1:0] req_weakest_tier, encoded_tier;
+    wire       cap_medium;
+    assign req_weakest_tier = (cap_medium && encoded_tier == 2'd2) ? 2'd1 : encoded_tier;
 
     req_encode u_enc (
         .cal_self_conf(cal_self_conf),
@@ -51,13 +53,22 @@ module masterbot_soc (
         .evidence_count(evidence_count),
         .has_primary(has_primary),
         .evidence_independent(evidence_independent),
-        .tier(req_weakest_tier),
-        .verify_hint(verify_hint),
+        .tier(encoded_tier),
+        .verify_hint(),
         .cap_medium(cap_medium)
     );
 
-    wire        mem_write_authorized;
-    // (in production, wire core's mem_write_authorized into mem_ctrl's cmd_valid)
+    wire        bud_allow, bud_consume, turn_start;
+    wire        core_trace_start, core_trace_hs, core_trace_synth, core_trace_mw;
+    wire [2:0]  core_trace_intent, core_trace_verification, core_trace_safety;
+    wire [1:0]  core_trace_tier;
+    wire        mem_cmd_authorized = cmd_valid && ((cmd == 2'd1) || mem_write_authorized);
+
+    escalation_budget #(.TURN_MAX(8'd2), .SESSION_MAX(8'd20)) u_budget (
+        .clk(clk), .rst_n(rst_n), .turn_start(turn_start),
+        .session_reset(1'b0), .consume(bud_consume), .allow(bud_allow),
+        .exhausted(), .used_turn(), .used_session()
+    );
 
     masterbot_core u_core (
         .clk(clk), .rst_n(rst_n),
@@ -68,18 +79,18 @@ module masterbot_soc (
         .req_tool_missing(req_tool_missing), .req_tool_readonly(req_tool_readonly),
         .req_synth_allowed(req_synth_allowed),
         .req_verif_result(req_verif_result), .req_cache_hit(req_cache_hit),
-        .bud_allow(1'b1), .bud_consume(),   // budget wired via masterbot_top
+        .bud_allow(bud_allow), .bud_consume(bud_consume),
         .decision(decision), .busy(busy), .done(done),
-        .trace_start(), .trace_intent(), .trace_high_stakes(),
-        .trace_evidence_weakest(), .trace_verification(), .trace_synth(),
-        .trace_safety(), .trace_memory_write(),
-        .mem_write_authorized(mem_write_authorized),
-        .turn_start()
+        .trace_start(core_trace_start), .trace_intent(core_trace_intent),
+        .trace_high_stakes(core_trace_hs), .trace_evidence_weakest(core_trace_tier),
+        .trace_verification(core_trace_verification), .trace_synth(core_trace_synth),
+        .trace_safety(core_trace_safety), .trace_memory_write(core_trace_mw),
+        .mem_write_authorized(mem_write_authorized), .turn_start(turn_start)
     );
 
     mem_ctrl #(.DATA_W(64), .DEPTH(64), .TENANT_W(8), .TTL_W(16)) u_mem (
         .clk(clk), .rst_n(rst_n), .tenant_dek(tenant_dek),
-        .cmd_valid(cmd_valid), .cmd(cmd), .cmd_addr(cmd_addr),
+        .cmd_valid(mem_cmd_authorized), .cmd(cmd), .cmd_addr(cmd_addr),
         .cmd_data(cmd_data), .cmd_prov(cmd_prov), .cmd_conf(cmd_conf),
         .cmd_ttl(cmd_ttl), .cmd_tenant(cmd_tenant), .now_tick(now_tick),
         .rsp_valid(rsp_valid), .rsp_data(rsp_data),
@@ -88,9 +99,10 @@ module masterbot_soc (
 
     trace_serializer u_trace (
         .clk(clk), .rst_n(rst_n),
-        .trace_start(1'b0), .intent(3'd0), .high_stakes(1'b0),
-        .evidence_weakest(2'd0), .verification(3'd0), .synth(1'b0),
-        .safety(3'd0), .memory_write(1'b0),
+        .trace_start(core_trace_start), .intent(core_trace_intent),
+        .high_stakes(core_trace_hs), .evidence_weakest(core_trace_tier),
+        .verification(core_trace_verification), .synth(core_trace_synth),
+        .safety(core_trace_safety), .memory_write(core_trace_mw),
         .trace_valid(trace_valid), .trace_byte(trace_byte),
         .trace_last(trace_last), .trace_done(trace_done)
     );

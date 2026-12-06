@@ -2,8 +2,8 @@
 // Escalation budget counters — turn-local and session-local.
 // Formal property p_budget asserts used_turn <= TURN_MAX and used_session <= SESSION_MAX.
 module escalation_budget #(
-    parameter TURN_MAX    = 2,
-    parameter SESSION_MAX = 20
+    parameter [7:0] TURN_MAX    = 8'd2,
+    parameter [7:0] SESSION_MAX = 8'd20
 )(
     input  wire        clk,
     input  wire        rst_n,
