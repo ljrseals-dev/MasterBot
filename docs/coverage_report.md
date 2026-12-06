@@ -1,10 +1,14 @@
-# Coverage report — masterbot_top
+# Coverage report — MasterBot policy and memory
 
-**Measured run:** GitHub Actions run [47698878466](https://github.com/ljrseals-dev/MasterBot/actions/runs/47698095541)  
-**Commit:** `a2b910d489f2a0aee60f0c91cc0b7fcbb3901fe3`  
-**Simulator:** Icarus Verilog 12.0
+## Main-branch baseline
 
-## Functional coverage
+**Run:** [47700307887](https://github.com/ljrseals-dev/MasterBot/actions/runs/47700307887)  
+**Commit:** `08dcdcd2e4fcb930a3087ee308ea0f21eaebce16`  
+**Result:** PASS
+
+The baseline run completed lint, core/memory simulation, Python reference and bridge smoke checks, 111-vector RTL/Python co-simulation, and generic Yosys synthesis.
+
+## Policy core directed coverage
 
 | Bucket | Hits | Target | Status |
 |---|---:|---:|---|
@@ -17,7 +21,20 @@
 | Trace bytes emitted | 33 | 3 per packet | PASS |
 | Memory-write authorization pulses | 6 | ANSWER/HEDGE only | PASS |
 | Core test errors | 0 | 0 | PASS |
-| Memory test errors | 0 | 0 | PASS |
+
+## Memory-hardening branch regression
+
+**Branch:** `engineering/issue-1-memory-hardening`  
+**PR:** [#5](https://github.com/ljrseals-dev/MasterBot/pull/5)
+
+| Regression | What it checks | CI evidence |
+|---|---|---|
+| Memory controller | Protected WRITE/READ rejected, response data/metadata zeroed, DELETE/WIPE accepted | Run [47700503362](https://github.com/ljrseals-dev/MasterBot/actions/runs/47700503362): PASS |
+| Memory bank | Tenant isolation, TTL boundary, delete metadata scrub, wipe tenant isolation | Run [47700503362](https://github.com/ljrseals-dev/MasterBot/actions/runs/47700503362): PASS |
+| Python memory CLI | Store/list explicitly unsupported; delete/wipe parse; invalid tenant/address rejected | Run [47700738594](https://github.com/ljrseals-dev/MasterBot/actions/runs/47700738594): PASS |
+| Model emitter bridge | Correct Request/Decision reference integration; unfitted confidence is not represented as calibrated | Run [47700738594](https://github.com/ljrseals-dev/MasterBot/actions/runs/47700738594): PASS |
+
+The memory controller now rejects protected READ/WRITE because no authenticated encryption implementation exists. This is a fail-closed restriction, not evidence of encrypted storage.
 
 ## RTL/Python co-simulation
 
@@ -25,9 +42,13 @@
 |---|---|
 | Shared vectors | 111 (11 directed + 100 seeded random) |
 | Verilator decision stream vs Python reference | 111/111 match |
-| Result | PASS |
+| Result | PASS in run 47700738594 |
 
-## Assertions and formal status
+The current co-simulation compares decisions only. It does not yet compare budget counters, all trace fields, or memory authorization over randomized traces.
+
+## Formal status
+
+**NOT RUN.** The SymbiYosys harness is source only. Parser compatibility, assumptions, proof convergence, and cover reachability have not been validated.
 
 | Property | Intent | Status |
 |---|---|---|
@@ -40,4 +61,10 @@
 | Trace reachability | Each decision emits a three-byte packet | Directed simulation PASS; formal NOT RUN |
 | Liveness | Accepted request completes | Directed simulation PASS; formal NOT RUN |
 
-The formal harness is present and has been updated, but no SymbiYosys run is claimed. Do not interpret simulation coverage as a proof.
+## Calibration and physical implementation
+
+- Held-out calibration / ECE < 0.05 / tier precision / NLI validation: **NOT RUN**.
+- Physical implementation / timing closure / power / silicon measurements: **NOT RUN**.
+- Authenticated encryption and independent security review: **NOT IMPLEMENTED / NOT RUN**.
+
+Do not interpret simulation coverage, co-simulation, or generic synthesis as formal proof, security validation, or physical implementation evidence.
