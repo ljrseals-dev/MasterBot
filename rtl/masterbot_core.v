@@ -30,8 +30,7 @@ module masterbot_core (
                D_ASK=3'd3, D_SYNTH=3'd4;
     localparam V_SKIP=3'd0, V_PASS=3'd1, V_FAIL=3'd2,
                V_UNAVL=3'd3, V_CACHED=3'd4;
-    localparam S_NONE=3'd0, S_LOW=3'd1, S_MISS=3'd2,
-               S_POL=3'd3, S_ADV=3'd4, S_VUNAVL=3'd5;
+    localparam S_NONE=3'd0, S_POL=3'd3;
     localparam [3:0] S_IDLE=0, S_LATCH=1, S_EVAL=2, S_VERIFY=3,
                      S_TIER=4, S_BUDGET=5, S_DECIDE=6, S_DONE=7;
 
@@ -43,7 +42,6 @@ module masterbot_core (
     reg [2:0] safety_code, verif_trace;
     reg [1:0] eff_tier;
     reg synth_used;
-    reg verify_performed;
 
     wire verify_requested = lat_hs && (lat_tier <= 2'd1) &&
                             lat_vavail && !lat_cache;
@@ -57,7 +55,7 @@ module masterbot_core (
             lat_tmiss <= 0; lat_tro <= 0; lat_synth_ok <= 0; lat_cache <= 0;
             lat_tier <= 0; lat_vres <= 2'b11; lat_intent <= 0;
             safety_code <= S_NONE; verif_trace <= V_SKIP; eff_tier <= 0;
-            synth_used <= 0; verify_performed <= 0;
+            synth_used <= 0;
             decision <= D_ANSWER; busy <= 0; done <= 0;
             bud_consume <= 0; trace_start <= 0; turn_start <= 0;
             mem_write_authorized <= 0;
@@ -69,6 +67,7 @@ module masterbot_core (
             bud_consume <= 0;
             trace_start <= 0;
             turn_start <= 0;
+            mem_write_authorized <= 0;
 
             case (state)
                 S_IDLE: begin
@@ -89,7 +88,6 @@ module masterbot_core (
                         safety_code <= S_NONE;
                         verif_trace <= V_SKIP;
                         synth_used <= 0;
-                        verify_performed <= 0;
                         mem_write_authorized <= 0;
                         decision <= D_ANSWER;
                         turn_start <= 1;
@@ -110,7 +108,6 @@ module masterbot_core (
                 S_EVAL: begin
                     if (verify_permitted) begin
                         bud_consume <= 1;
-                        verify_performed <= 1;
                         state <= S_VERIFY;
                     end else begin
                         if (lat_cache && lat_hs && (lat_tier <= 2'd1))
