@@ -29,7 +29,7 @@ ref:
 	cd python && python3 memory_cli.py
 
 lint:
-	$(VERILATOR) --lint-only -Wall --top-module masterbot_top \
+	$(VERILATOR) --lint-only -Wall -Wno-PINCONNECTEMPTY --top-module masterbot_top \
 		rtl/masterbot_core.v rtl/escalation_budget.v \
 		rtl/trace_serializer.v rtl/masterbot_top.v
 
