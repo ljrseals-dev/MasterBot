@@ -14,7 +14,8 @@ module masterbot_top (
     output wire busy, done,
     output wire trace_valid,
     output wire [7:0] trace_byte,
-    output wire trace_last, trace_done
+    output wire trace_last, trace_done,
+    output wire mem_write_authorized
 );
     wire bud_allow, bud_consume, turn_start;
     wire trace_start, trace_high_stakes, trace_synth, trace_memory_write;
@@ -43,7 +44,7 @@ module masterbot_top (
         .trace_evidence_weakest(trace_evidence_weakest),
         .trace_verification(trace_verification), .trace_synth(trace_synth),
         .trace_safety(trace_safety), .trace_memory_write(trace_memory_write),
-        .mem_write_authorized(), .turn_start(turn_start)
+        .mem_write_authorized(mem_write_authorized), .turn_start(turn_start)
     );
 
     trace_serializer u_trace (
