@@ -20,10 +20,10 @@ The run did not execute formal verification or calibration.
 2. **No physical implementation results exist.** Yosys generic cell counts are not FPGA LUT/BRAM utilization, standard-cell area, fmax, power, or routed timing.
 3. **Protected memory is disabled.** READ and WRITE commands fail closed. `mem_crypto.v` is a compatibility stub that returns no data and never asserts valid; it is not encryption.
 4. **No authenticated encryption exists.** There is no tag verification, nonce uniqueness, replay protection, or secure key lifecycle. Do not enable protected-memory operations until a reviewed AEAD core and negative-tag/nonce tests exist.
-5. **Memory commands are latched, not queued.** Command, address, and tenant identity are captured on acceptance. There is no ready/accept handshake or command queue; hosts must submit only while the controller is idle.
+5. **Memory commands are latched, not queued.** Command, address, and tenant identity are captured on acceptance. `cmd_ready` / `mem_cmd_ready` provides single-command backpressure; there is no command queue.
 6. **Tenant wipe is bounded only by the demo configuration.** `mem_bank.v` performs one-cycle O(DEPTH) erase and is intended for 64 entries. Larger memories need an incremental erase FSM and interruption/recovery semantics.
 7. **Erase metadata is scrubbed.** Delete and wipe clear data, tenant, provenance, confidence, expiry, and valid metadata. This is RTL behavior, not a claim about physical remanence in a fabricated memory macro.
-8. **The memory controller is single-command.** There is no queue, concurrency/backpressure protocol, or hardware list iterator.
+8. **The memory controller is single-command.** `cmd_ready` exposes availability, but there is no queue, concurrency protocol, or hardware list iterator.
 9. **Calibration is not complete.** The calibrator has not been fitted and evaluated on held-out data. ECE, reliability diagrams, tier precision, and NLI threshold validation are NOT RUN. Keep escalation ship-gated until ECE < 0.05 is measured on the specified held-out data.
 10. **The model-side classifier remains untrusted.** Hardware applies policy to the supplied intent, tier, and verification result; it cannot prove those classifications are correct or that the verifier is an independent model family.
 11. **The prompt and RTL are not generated from one source.** Policy constants and semantics can drift. The policy contract documents the current RTL behavior; a generator or shared machine-readable policy source is future work.
