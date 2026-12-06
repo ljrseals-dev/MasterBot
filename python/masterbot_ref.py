@@ -148,6 +148,7 @@ if __name__ == "__main__":
         (Request(high_stakes=True, tier=1, verification_available=True, verification_result=0), Decision.ASK),
         (Request(soft_block=True, tier=2), Decision.HEDGE),
         (Request(tier=2, cache_hit=True), Decision.ANSWER),
+        (Request(high_stakes=True, tier=1, verification_available=True, cache_hit=True), Decision.HEDGE),
         (Request(tier=3), Decision.REFUSE),
     ]
     passed = 0
