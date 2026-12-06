@@ -5,11 +5,13 @@
 #include <iostream>
 #include <sstream>
 #include <string>
-#include <vector>
 
 struct Vector {
     int intent, hs, hard, soft, tier, vavail;
-    int tool_missing, tool_readonly, synth_allowed, vres, cache, expected;
+    int tool_missing, tool_readonly, synth_allowed, vres, cache;
+    int expected_decision, expected_auth;
+    int expected_trace0, expected_trace1, expected_trace2;
+    int expected_turn_budget, expected_session_budget;
 };
 
 static void tick(Vmasterbot_top* dut) {
@@ -24,8 +26,8 @@ static void tick(Vmasterbot_top* dut) {
 static bool parse_vector(const std::string& line, Vector& v) {
     std::stringstream stream(line);
     std::string field;
-    int values[12] = {};
-    for (int i = 0; i < 12; ++i) {
+    int values[18] = {};
+    for (int i = 0; i < 18; ++i) {
         if (!std::getline(stream, field, ',')) return false;
         try {
             values[i] = std::stoi(field);
@@ -33,8 +35,12 @@ static bool parse_vector(const std::string& line, Vector& v) {
             return false;
         }
     }
-    v = {values[0], values[1], values[2], values[3], values[4], values[5],
-         values[6], values[7], values[8], values[9], values[10], values[11]};
+    v = {
+        values[0], values[1], values[2], values[3], values[4], values[5],
+        values[6], values[7], values[8], values[9], values[10],
+        values[11], values[12], values[13], values[14], values[15],
+        values[16], values[17]
+    };
     return true;
 }
 
@@ -100,23 +106,44 @@ int main(int argc, char** argv) {
         tick(&dut);
         dut.req_valid = 0;
 
+        int auth = 0;
         int timeout = 0;
-        while (!dut.done && timeout++ < 32) tick(&dut);
+        while (!dut.done && timeout++ < 32) {
+            tick(&dut);
+            if (dut.mem_write_authorized) auth = 1;
+        }
         if (!dut.done) {
             std::cerr << "DUT completion timeout at row " << index << "\n";
             return 1;
         }
+        if (dut.mem_write_authorized) auth = 1;
         const int actual = static_cast<int>(dut.decision);
 
+        int trace[3] = {-1, -1, -1};
+        int trace_count = 0;
         timeout = 0;
-        while (!dut.trace_done && timeout++ < 16) tick(&dut);
-        if (!dut.trace_done) {
-            std::cerr << "trace completion timeout at row " << index << "\n";
+        while (!dut.trace_done && timeout++ < 16) {
+            tick(&dut);
+            if (dut.trace_valid) {
+                if (trace_count >= 3) {
+                    std::cerr << "extra trace byte at row " << index << "\n";
+                    return 1;
+                }
+                trace[trace_count++] = static_cast<int>(dut.trace_byte);
+            }
+        }
+        if (!dut.trace_done || trace_count != 3) {
+            std::cerr << "trace completion/length error at row " << index
+                      << " (bytes=" << trace_count << ")\n";
             return 1;
         }
-        tick(&dut); // return serializer/core to idle before next request
 
-        output << index << "," << actual << "\n";
+        const int turn_budget = static_cast<int>(dut.budget_used_turn);
+        const int session_budget = static_cast<int>(dut.budget_used_session);
+        output << index << "," << actual << "," << auth << ","
+               << trace[0] << "," << trace[1] << "," << trace[2] << ","
+               << turn_budget << "," << session_budget << "\n";
+        tick(&dut); // return serializer/core to idle before next request
         ++index;
     }
 
@@ -124,6 +151,7 @@ int main(int argc, char** argv) {
         std::cerr << "no vectors supplied\n";
         return 66;
     }
-    std::cout << "Verilator co-simulation completed " << index << " requests\n";
+    std::cout << "Verilator co-simulation completed " << index
+              << " requests across decision/auth/trace/budget fields\n";
     return 0;
 }
