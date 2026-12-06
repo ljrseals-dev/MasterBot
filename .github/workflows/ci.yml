@@ -1,19 +1,26 @@
 name: masterbot-ci
-on: [push, pull_request]
+on:
+  push:
+    branches: ["main", "feature/**", "engineering/**"]
+  pull_request:
+    branches: ["main"]
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - name: Install RTL tools
+        run: |
           sudo apt-get update
           sudo apt-get install -y iverilog verilator yosys python3 python3-pip
-          pip3 install numpy scikit-learn
-          pip3 install --upgrade yowasp-yosys 2>/dev/null || true
-          # sby is optional; formal step may be skipped if unavailable
-          pip3 install sby 2>/dev/null || true
-      - run: make lint || true
-      - run: make sim || true
-      - run: make ref
-      - run: make formal || echo "formal skipped (sby/yosys/smtbmc may be missing)"
-      - run: make synth || true
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --break-system-packages numpy scikit-learn
+      - name: Lint
+        run: make lint
+      - name: Simulate
+        run: make sim
+      - name: Python reference and bridge smoke checks
+        run: make ref
+      - name: Synthesize
+        run: make synth
