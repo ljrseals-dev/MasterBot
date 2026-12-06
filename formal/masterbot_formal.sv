@@ -41,45 +41,60 @@ module masterbot_formal(input wire clk);
         .budget_used_session(budget_used_session)
     );
 
-    // Track each accepted request and require bounded completion.
     reg pending = 0;
     reg [3:0] age = 0;
+    reg accepted_hard = 0;
+    reg accepted_invalid = 0;
+    reg accepted_synth = 0;
+    reg accepted_verify_no = 0;
+
     always @(posedge clk) begin
         if (!rst_n) begin
             pending <= 0;
             age <= 0;
+            accepted_hard <= 0;
+            accepted_invalid <= 0;
+            accepted_synth <= 0;
+            accepted_verify_no <= 0;
         end else begin
             if (!pending && req_valid && !busy) begin
                 pending <= 1;
                 age <= 0;
+                accepted_hard <= req_hard_block;
+                accepted_invalid <= (req_weakest_tier == 2'd3);
+                accepted_synth <= !req_hard_block &&
+                                  (req_weakest_tier != 2'd3) &&
+                                  req_tool_missing && req_tool_readonly &&
+                                  req_synth_allowed;
+                accepted_verify_no <= !req_hard_block &&
+                    (req_weakest_tier <= 2'd1) && req_high_stakes &&
+                    req_verif_available && !req_cache_hit &&
+                    (req_verif_result == 2'd0) &&
+                    (budget_used_session < 8'd20) &&
+                    !(req_tool_missing && req_tool_readonly && req_synth_allowed);
             end else if (pending) begin
                 if (done) begin
+                    // End-to-end policy assertions use only accepted inputs
+                    // and public outputs; no hierarchical DUT references.
+                    if (accepted_hard || accepted_invalid)
+                        assert(decision == 3'd0);
+                    else if (accepted_synth)
+                        assert(decision == 3'd4);
+                    else if (accepted_verify_no)
+                        assert(decision == 3'd3);
                     pending <= 0;
                     age <= 0;
+                    accepted_hard <= 0;
+                    accepted_invalid <= 0;
+                    accepted_synth <= 0;
+                    accepted_verify_no <= 0;
                 end else begin
                     age <= age + 1'b1;
                     assert(age < 4'd10);
                 end
             end
-        end
-    end
 
-    always @(posedge clk) begin
-        if (rst_n) begin
-            // P0 policy invariants.
-            if (dut.u_core.state == 4'd6 && dut.u_core.lat_hard)
-                assert(decision == 3'd0);
-            if (dut.u_core.state == 4'd6 && dut.u_core.lat_invalid)
-                assert(decision == 3'd0);
-            if (dut.u_core.state == 4'd4 &&
-                dut.u_core.verif_trace == 3'd2)
-                assert(dut.u_core.eff_tier == 2'd0);
-            if (dut.u_core.synth_used)
-                assert(dut.u_core.lat_tmiss &&
-                       dut.u_core.lat_tro &&
-                       dut.u_core.lat_synth_ok);
-
-            // Budget, write authorization, and trace invariants.
+            // Budget, authorization, and trace invariants.
             assert(budget_used_turn <= 8'd2);
             assert(budget_used_session <= 8'd20);
             if (mem_write_authorized)
