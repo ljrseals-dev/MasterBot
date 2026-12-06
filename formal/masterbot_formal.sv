@@ -114,6 +114,21 @@ module masterbot_formal (input wire clk);
     c_synth:  cover property (@(posedge clk) disable iff (!rst_n) decision == 3'd4);
     c_trace:  cover property (@(posedge clk) disable iff (!rst_n) trace_start);
 
+    // Memory mutation authorization is limited to ANSWER/HEDGE and never SYNTH.
+    p_mem_auth: assert property (
+        @(posedge clk) disable iff (!rst_n)
+        mem_write_authorized |-> (decision == 3'd1 || decision == 3'd2)
+    );
+    p_synth_readonly: assert property (
+        @(posedge clk) disable iff (!rst_n)
+        u_core.synth_used |-> !mem_write_authorized
+    );
+
+    c_budget_used: cover property (@(posedge clk) disable iff (!rst_n)
+                                  u_budget.used_session == 8'd3);
+    c_write_auth: cover property (@(posedge clk) disable iff (!rst_n)
+                                  mem_write_authorized);
+
     // Assume: req_valid pulses (not stuck high) — realistic input
     assume_req_pulse: assume property (
         @(posedge clk) disable iff (!rst_n)
