@@ -20,6 +20,7 @@ module tb_masterbot_full;
     integer errors = 0;
     integer authorized_writes = 0;
     integer traces = 0;
+    integer trace_bytes = 0;
 
     masterbot_top dut (
         .clk(clk), .rst_n(rst_n), .req_valid(req_valid),
@@ -37,6 +38,11 @@ module tb_masterbot_full;
 
     always @(posedge clk) begin
         if (trace_done) traces = traces + 1;
+        if (trace_valid) trace_bytes = trace_bytes + 1;
+        if (trace_last && trace_byte !== 8'h5A) begin
+            $display("FAIL trace end marker got=%02x", trace_byte);
+            errors = errors + 1;
+        end
         if (mem_write_authorized) authorized_writes = authorized_writes + 1;
     end
 
@@ -85,6 +91,10 @@ module tb_masterbot_full;
 
         if (authorized_writes != 5) begin
             $display("FAIL expected 5 ANSWER/HEDGE write authorization pulses, got %0d", authorized_writes);
+            errors = errors + 1;
+        end
+        if (trace_bytes != 27) begin
+            $display("FAIL expected 27 trace bytes, got %0d", trace_bytes);
             errors = errors + 1;
         end
         if (traces != 9) begin
