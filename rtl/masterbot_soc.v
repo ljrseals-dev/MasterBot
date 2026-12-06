@@ -64,7 +64,7 @@ module masterbot_soc (
     wire [1:0]  core_trace_tier;
     wire        mem_cmd_authorized = cmd_valid && ((cmd == 2'd1) || mem_write_authorized);
 
-    escalation_budget #(.TURN_MAX(2), .SESSION_MAX(20)) u_budget (
+    escalation_budget #(.TURN_MAX(8'd2), .SESSION_MAX(8'd20)) u_budget (
         .clk(clk), .rst_n(rst_n), .turn_start(turn_start),
         .session_reset(1'b0), .consume(bud_consume), .allow(bud_allow),
         .exhausted(), .used_turn(), .used_session()
