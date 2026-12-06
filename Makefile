@@ -21,7 +21,7 @@ formal:
 	cd formal && $(SBY) -f masterbot.sby
 
 synth:
-	$(YOSYS) -s synth.ys | tee synth.rpt
+	$(YOSYS) -s synth.ys > synth.rpt 2>&1; status=$?; cat synth.rpt; exit $status
 
 ref:
 	cd python && python3 masterbot_ref.py
