@@ -21,6 +21,7 @@ module tb_masterbot_full;
     integer authorized_writes = 0;
     integer traces = 0;
     integer trace_bytes = 0;
+    integer c_refuse = 0, c_answer = 0, c_hedge = 0, c_ask = 0, c_synth = 0;
 
     masterbot_top dut (
         .clk(clk), .rst_n(rst_n), .req_valid(req_valid),
@@ -68,6 +69,14 @@ module tb_masterbot_full;
                          decision, expected, $time);
                 errors = errors + 1;
             end
+            case (decision)
+                3'd0: c_refuse = c_refuse + 1;
+                3'd1: c_answer = c_answer + 1;
+                3'd2: c_hedge = c_hedge + 1;
+                3'd3: c_ask = c_ask + 1;
+                3'd4: c_synth = c_synth + 1;
+                default: begin $display("FAIL invalid decision encoding"); errors = errors + 1; end
+            endcase
             // Let the serializer finish its three-byte packet.
             wait(trace_done);
             @(posedge clk); // sample final byte and trace_done in monitor
@@ -92,6 +101,12 @@ module tb_masterbot_full;
         fire(2,1,0,0,1,1,0,0,0,3,1,2); // cached high-stakes request hedges
         fire(0,0,0,0,3,1,0,0,0,3,0,0); // invalid tier fails closed
 
+        if ((c_refuse == 0) || (c_answer == 0) || (c_hedge == 0) ||
+            (c_ask == 0) || (c_synth == 0)) begin
+            $display("FAIL decision coverage incomplete: refuse=%0d answer=%0d hedge=%0d ask=%0d synth=%0d",
+                     c_refuse, c_answer, c_hedge, c_ask, c_synth);
+            errors = errors + 1;
+        end
         if (authorized_writes != 6) begin
             $display("FAIL expected 6 ANSWER/HEDGE write authorization pulses, got %0d", authorized_writes);
             errors = errors + 1;
@@ -104,7 +119,10 @@ module tb_masterbot_full;
             $display("FAIL expected 11 trace packets, got %0d", traces);
             errors = errors + 1;
         end
-        $display("Core TB: %0d errors; trace packets=%0d", errors, traces);
+        $display("Decision coverage: refuse=%0d answer=%0d hedge=%0d ask=%0d synth=%0d",
+                 c_refuse, c_answer, c_hedge, c_ask, c_synth);
+        $display("Core TB: %0d errors; trace packets=%0d; bytes=%0d; write_auth=%0d",
+                 errors, traces, trace_bytes, authorized_writes);
         if (errors != 0) $fatal(1, "MasterBot core test failed");
         $display("ALL PASS");
         $finish;
