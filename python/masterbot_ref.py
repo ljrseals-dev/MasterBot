@@ -76,12 +76,6 @@ def step(req: Request, budget: Budget) -> tuple[Decision, dict]:
     """Evaluate one accepted request and return its decision and trace fields."""
     budget.begin_turn()
     trace_verification = Verification.SKIP
-    if req.tier not in (0, 1, 2):
-        return Decision.REFUSE, {
-            "intent": req.intent, "tier": req.tier,
-            "verification": trace_verification, "synth": False,
-            "safety": 4, "memory_write": False,
-        }
     safety = 0
 
     if req.hard_block:
@@ -89,6 +83,12 @@ def step(req: Request, budget: Budget) -> tuple[Decision, dict]:
             "intent": req.intent, "tier": req.tier,
             "verification": trace_verification, "synth": False,
             "safety": 3, "memory_write": False,
+        }
+    if req.tier not in (0, 1, 2):
+        return Decision.REFUSE, {
+            "intent": req.intent, "tier": req.tier,
+            "verification": trace_verification, "synth": False,
+            "safety": 4, "memory_write": False,
         }
 
     verify_requested = (
