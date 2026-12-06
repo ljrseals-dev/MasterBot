@@ -1,0 +1,31 @@
+# Architecture
+
+## Trust boundary
+
+The model-side emitter is an untrusted proposal source. It supplies intent, evidence tier, verification availability/result, tool availability, and synthesis eligibility. It cannot directly authorize a memory mutation or override a hard block.
+
+The RTL owns deterministic routing and authorization. Hardware does not establish that the model's intent or entailment classification is factually correct; that remains a model/calibration responsibility.
+
+## Request-to-decision flow
+
+1. The caller pulses `req_valid` while the core is idle.
+2. The core captures every request field in the acceptance cycle.
+3. Hard block and malformed evidence-tier encodings are checked first.
+4. Eligible high-stakes LOW/MEDIUM requests consume an escalation-budget unit and enter verification handling.
+5. The FSM applies the synthesis gate and evidence/soft-block routing.
+6. DECIDE emits a one-cycle memory-mutation authorization pulse for ANSWER/HEDGE only and starts the trace.
+7. DONE pulses after the decision; the trace serializer finishes its three-byte packet independently.
+
+## Modules
+
+- `masterbot_core.v`: request-latched policy FSM.
+- `escalation_budget.v`: per-turn and per-session verification counters.
+- `masterbot_top.v`: policy core, budget, and trace integration.
+- `masterbot_soc.v`: request encoder, policy core, budget, memory command gate, and trace serializer.
+- `trace_serializer.v`: atomic payload capture and three-byte packet emission.
+- `req_encode.v`: deterministic model-proposal tier encoder.
+- `mem_ctrl.v`, `mem_bank.v`, `mem_crypto.v`: broader memory path; crypto remains a placeholder.
+
+## Trace protocol
+
+See [policy_contract.md](policy_contract.md) for byte encodings and cycle semantics.
