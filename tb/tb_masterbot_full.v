@@ -16,7 +16,9 @@ module tb_masterbot_full;
     wire [2:0] decision;
     wire busy, done, trace_valid, trace_last, trace_done;
     wire [7:0] trace_byte;
+    wire mem_write_authorized;
     integer errors = 0;
+    integer authorized_writes = 0;
     integer traces = 0;
 
     masterbot_top dut (
@@ -29,11 +31,13 @@ module tb_masterbot_full;
         .req_synth_allowed(req_synth_allowed), .req_verif_result(req_verif_result),
         .req_cache_hit(req_cache_hit), .decision(decision), .busy(busy), .done(done),
         .trace_valid(trace_valid), .trace_byte(trace_byte),
-        .trace_last(trace_last), .trace_done(trace_done)
+        .trace_last(trace_last), .trace_done(trace_done),
+        .mem_write_authorized(mem_write_authorized)
     );
 
     always @(posedge clk) begin
         if (trace_done) traces = traces + 1;
+        if (mem_write_authorized) authorized_writes = authorized_writes + 1;
     end
 
     task automatic fire;
@@ -79,6 +83,10 @@ module tb_masterbot_full;
         fire(1,0,0,1,2,1,0,0,0,2,0,2); // soft block -> HEDGE
         fire(6,0,0,0,2,1,0,0,0,3,1,1); // cache hit does not consume verify
 
+        if (authorized_writes != 5) begin
+            $display("FAIL expected 5 ANSWER/HEDGE write authorization pulses, got %0d", authorized_writes);
+            errors = errors + 1;
+        end
         if (traces != 9) begin
             $display("FAIL expected 9 trace packets, got %0d", traces);
             errors = errors + 1;
