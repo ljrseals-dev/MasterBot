@@ -1,32 +1,63 @@
-# Measurement dashboard
+# Measurement and verification dashboard
 
-Everything in the package is code that would run; this table is the accountability structure.
+## Executed evidence
 
-| Layer        | What's measured                          | Method                      | Status in this package      |
-|--------------|------------------------------------------|-----------------------------|-----------------------------|
-| Prompt       | Feature coverage, clarity                | LLM-as-judge                | Predicted 9.4 / 9.0         |
-| FSM          | D2, D4, D5, D7, D11, liveness            | SymbiYosys k-induction      | Harness + props written     |
-| FSM          | Reachability of all decisions            | cover properties            | 5 covers written            |
-| Memory       | D3 provenance, TTL, tenant               | Directed TB                 | 6 directed cases            |
-| Encoder      | Tier policy correctness                  | Python + co-sim             | Policy mirrored             |
-| Calibration  | ECE, reliability diagram                 | Isotonic fit + held-out     | NOT DONE — required         |
-| Area/fmax    | Synthesis                                | Yosys + PnR                 | Extrapolated only           |
+The latest completed full CI run before the co-simulation target was added:
 
-## The 12 defects, mapped to enforcement
+- Commit: `91f96003b4c3d275dda3b59b015f3969a2590686`
+- GitHub Actions run: [47698095541](https://github.com/ljrseals-dev/MasterBot/actions/runs/47698095541)
+- Result: PASS for every configured job step.
 
-| Defect | Prompt-only fix          | RTL enforcement                          | Formal/TB evidence   |
-|--------|--------------------------|------------------------------------------|----------------------|
-| D1     | Evidence tiers           | No softmax port exists structurally      | Elaboration          |
-| D2     | §3.1 gating              | p_synth + synth_used conditions          | Formal               |
-| D3     | Provenance               | rd_valid gate in mem_bank                | TB T1–T3             |
-| D4     | Entailment-wins          | p_entail + eff_tier logic                | Formal               |
-| D5     | Budget                   | escalation_budget counters               | Formal + TB          |
-| D6     | Undefined C_p,C_d        | Replaced by req_encode policy            | Structural           |
-| D7     | Precedence ladder        | FSM state order                          | Formal + TB          |
-| D8     | Secrecy                  | Model-side only                          | —                    |
-| D9     | Clarifying policy        | D_ASK path only                          | TB T2/T3             |
-| D10    | Answer benign            | D_ANSWER path                            | TB T9                |
-| D11    | Trace                    | trace_serializer + p_trace               | Formal               |
-| D12    | Versioning               | `define` header / version tags           | Structural           |
+| Stage | Command | Result | Evidence |
+|---|---|---|---|
+| RTL lint | `make lint` | PASS | Verilator 5.020, top `masterbot_top` |
+| Core + memory simulation | `make sim` | PASS | Icarus 12.0; core 0 errors, memory 0 errors |
+| Decision coverage | Directed testbench | PASS | REFUSE=2, ANSWER=3, HEDGE=3, ASK=2, SYNTH=1 |
+| Trace | Directed testbench | PASS | 11 packets, 33 bytes |
+| Memory authorization | Directed testbench | PASS | 6 ANSWER/HEDGE pulses; SYNTH/ASK/REFUSE do not authorize |
+| Python reference | `make ref` | PASS | 11/11 policy vectors |
+| Generic synthesis | `make synth` | PASS | Yosys 0.33; SoC hierarchy 1,088 generic cells |
 
-11 of 12 defects have an enforcement mechanism. D8 (prompt secrecy) is model-side by nature.
+The 1,088 generic-cell result is a Yosys synthesis statistic only. It is not a mapped area, FPGA utilization, fmax, power, or physical-design result.
+
+## Pending / not run
+
+| Stage | Status | Notes |
+|---|---|---|
+| Verilator/Python co-simulation | PENDING | Target added after the completed run above; awaiting a CI run on the new commit. |
+| SymbiYosys BMC/prove/cover | NOT RUN | Harness updated, but no formal tool execution is claimed. |
+| Calibration | NOT RUN | No fitted calibrator, held-out ECE, reliability diagram, tier precision, or NLI F1 result. |
+| Physical implementation | NOT RUN | No P&R, timing closure, power, or silicon measurements. |
+| Security validation of memory crypto | BLOCKED | Current XOR placeholder is not encryption. |
+
+## Decision coverage contract
+
+The directed RTL testbench requires at least one hit in each decision bucket. Current measured hits are shown above. It also requires 11 completed trace packets, 33 trace bytes, and six memory-write authorization pulses.
+
+## Defect-to-enforcement map
+
+| Defect | Mechanism | Current evidence |
+|---|---|---|
+| D1 — evidence tiers | Tier input and encoder; no softmax port | Lint/elaboration only |
+| D2 — synthesis gate | Missing-tool + read-only + explicitly allowed checks | Directed route test; formal NOT RUN |
+| D3 — memory provenance | Read-valid gate in memory bank | Memory directed test |
+| D4 — verification result | NO forces LOW; routing to ASK/HEDGE | Directed test; formal NOT RUN |
+| D5 — escalation budget | Saturating per-turn/session counters | Lint/simulation; formal NOT RUN |
+| D6 — policy constants | Explicit tier encoder and policy contract | Directed vectors; drift prevention remains open |
+| D7 — safety precedence | Hard block checked before synthesis/answer routes | Directed test; formal NOT RUN |
+| D8 — prompt secrecy | Model-side policy only | No RTL enforcement claim |
+| D9 — clarification route | ASK decision encoding | Directed test |
+| D10 — answer benign cases | ANSWER route for non-blocked high evidence | Directed test |
+| D11 — trace | Three-byte serializer and completion marker | Directed trace test |
+| D12 — versioning | Prompt and policy contract versioned as docs | Documentation only |
+
+## Calibration ship gate
+
+Do not treat the confidence tiers as empirically calibrated until a held-out evaluation reports:
+- ECE target below 0.05,
+- reliability diagrams,
+- tier-wise precision,
+- NLI threshold performance,
+- data provenance and domain coverage.
+
+See [calibration_study.md](calibration_study.md).
