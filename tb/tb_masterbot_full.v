@@ -89,17 +89,18 @@ module tb_masterbot_full;
         fire(1,1,0,0,1,1,0,0,0,0,0,3); // verification NO -> ASK
         fire(1,0,0,1,2,1,0,0,0,2,0,2); // soft block -> HEDGE
         fire(6,0,0,0,2,1,0,0,0,3,1,1); // cache hit does not consume verify
+        fire(0,0,0,0,3,1,0,0,0,3,0,0); // invalid tier fails closed
 
         if (authorized_writes != 5) begin
             $display("FAIL expected 5 ANSWER/HEDGE write authorization pulses, got %0d", authorized_writes);
             errors = errors + 1;
         end
-        if (trace_bytes != 27) begin
-            $display("FAIL expected 27 trace bytes, got %0d", trace_bytes);
+        if (trace_bytes != 30) begin
+            $display("FAIL expected 30 trace bytes, got %0d", trace_bytes);
             errors = errors + 1;
         end
-        if (traces != 9) begin
-            $display("FAIL expected 9 trace packets, got %0d", traces);
+        if (traces != 10) begin
+            $display("FAIL expected 10 trace packets, got %0d", traces);
             errors = errors + 1;
         end
         $display("Core TB: %0d errors; trace packets=%0d", errors, traces);
