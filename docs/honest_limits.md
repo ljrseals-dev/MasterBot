@@ -4,7 +4,7 @@
 
 ## Verified by current CI
 
-The latest completed full validation run including co-simulation is recorded in GitHub Actions run 47698417990 (commit 075414992767494794b936526f0b8552e9d46e44):
+The latest completed full validation run including co-simulation is recorded in GitHub Actions run 47698657435 (commit 8685e157d12f70078e62eb8220989ebdcdcb7aaf):
 
 - Verilator lint: PASS.
 - Icarus core and memory simulations: PASS.
