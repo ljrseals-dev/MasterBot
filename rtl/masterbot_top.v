@@ -22,7 +22,7 @@ module masterbot_top (
     wire [2:0] trace_intent, trace_verification, trace_safety;
     wire [1:0] trace_evidence_weakest;
 
-    escalation_budget #(.TURN_MAX(2), .SESSION_MAX(20)) u_budget (
+    escalation_budget #(.TURN_MAX(8'd2), .SESSION_MAX(8'd20)) u_budget (
         .clk(clk), .rst_n(rst_n),
         .turn_start(turn_start), .session_reset(1'b0),
         .consume(bud_consume), .allow(bud_allow),
