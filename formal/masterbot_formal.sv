@@ -78,7 +78,7 @@ module masterbot_formal (input wire clk);
     // D4: verification NO forces LOW tier
     p_entail: assert property (
         @(posedge clk) disable iff (!rst_n)
-        (u_core.state == 4'd4 && u_core.lat_vres == 2'd0) |-> (u_core.eff_tier == 2'd0)
+        (u_core.state == 4'd4 && u_core.verif_trace == 3'd2) |-> (u_core.eff_tier == 2'd0)
     );
 
     // D2: synthesis requires all three gates
