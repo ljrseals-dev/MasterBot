@@ -87,7 +87,7 @@ The packet has no ready/backpressure input. The consumer must accept one byte pe
 
 - Protected memory READ/WRITE are rejected. `mem_crypto.v` is a fail-closed unsupported stub, not encryption.
 - No authenticated encryption, integrity/tag verification, nonce uniqueness, replay protection, or secure key lifecycle is implemented.
-- The memory controller captures command, address, and tenant identity at acceptance. It has no queue or ready/accept interface.
+- The memory controller captures command, address, and tenant identity at acceptance and exposes `cmd_ready` / `mem_cmd_ready` for single-command backpressure. It has no queue.
 - Tenant wipe is a one-cycle O(DEPTH) operation and is constrained to the current 64-entry demo configuration; larger memories need an incremental erase FSM.
 - Model-side intent and entailment are untrusted inputs. The hardware enforces routing rules on those inputs; it cannot prove the model classified them correctly.
 - Calibration has not been fitted or evaluated on held-out data.
