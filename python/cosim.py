@@ -5,6 +5,7 @@ Usage:
   python3 python/cosim.py check
 """
 import csv
+import random
 import sys
 from pathlib import Path
 
@@ -59,12 +60,28 @@ def fields(request: Request) -> list[int]:
 def generate() -> None:
     BUILD.mkdir(parents=True, exist_ok=True)
     budget = Budget()
+    requests = list(CASES)
+    rng = random.Random(0xC0FFEE)
+    for _ in range(100):
+        requests.append(Request(
+            intent=rng.randrange(8),
+            high_stakes=bool(rng.randrange(2)),
+            hard_block=bool(rng.randrange(2)),
+            soft_block=bool(rng.randrange(2)),
+            tier=rng.randrange(4),
+            verification_available=bool(rng.randrange(2)),
+            tool_missing=bool(rng.randrange(2)),
+            tool_readonly=bool(rng.randrange(2)),
+            synth_allowed=bool(rng.randrange(2)),
+            verification_result=rng.randrange(4),
+            cache_hit=bool(rng.randrange(2)),
+        ))
     with VECTORS.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
-        for request in CASES:
+        for request in requests:
             expected, _trace = step(request, budget)
             writer.writerow(fields(request) + [int(expected)])
-    print(f"Generated {len(CASES)} shared vectors: {VECTORS.relative_to(ROOT)}")
+    print(f"Generated {len(requests)} shared vectors (11 directed + 100 seeded random): {VECTORS.relative_to(ROOT)}")
 
 
 def check() -> None:
