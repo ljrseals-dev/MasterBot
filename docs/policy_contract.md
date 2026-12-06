@@ -42,7 +42,7 @@ The top-level budget is configured for at most 2 verification operations per tur
 
 SYNTH is a read-only adaptive-synthesis route. It is never authorized to write memory.
 
-Only ANSWER and HEDGE assert `mem_write_authorized`. This signal is currently exposed internally by the core but is not yet connected to the broader SoC memory controller. Therefore this contract does not claim end-to-end memory write enforcement in `masterbot_soc`.
+Only ANSWER and HEDGE assert `mem_write_authorized`. SYNTH is read-only. The core emits a one-cycle authorization pulse in DECIDE. In `masterbot_soc`, READ commands may proceed without this pulse; WRITE, DELETE, and WIPE commands are gated by it. A mutating command must be presented for the authorization cycle. The memory command interface has no ready/accept handshake, so callers must not hold a command valid across the controller's return to IDLE.
 
 ## Trace
 
