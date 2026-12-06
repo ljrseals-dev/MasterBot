@@ -12,7 +12,7 @@ jobs:
       - name: Install RTL tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y iverilog verilator yosys python3 python3-pip boolector
+          sudo apt-get install -y iverilog verilator yosys python3 python3-pip z3
       - name: Install SymbiYosys
         run: |
           git clone --depth 1 https://github.com/YosysHQ/sby.git /tmp/sby
