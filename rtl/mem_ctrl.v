@@ -13,6 +13,7 @@ module mem_ctrl #(
     input  wire                  clk, rst_n,
     input  wire [127:0]          tenant_dek,
     input  wire                  cmd_valid,
+    output wire                  cmd_ready,
     input  wire [1:0]            cmd,
     input  wire [$clog2(DEPTH)-1:0] cmd_addr,
     input  wire [DATA_W-1:0]     cmd_data,
@@ -27,11 +28,9 @@ module mem_ctrl #(
     output reg  [1:0]            rsp_conf,
     output reg                   rsp_error
 );
-    // Retained in the interface for integration compatibility. It is never
-    // consumed while protected-memory operations are disabled.
+    // Interface compatibility only; protected data inputs are unused.
     wire unused_inputs = ^{tenant_dek, cmd_data, cmd_prov, cmd_conf, cmd_ttl, now_tick};
 
-    reg [1:0] cmd_latched;
     reg [$clog2(DEPTH)-1:0] addr_latched;
     reg [TENANT_W-1:0] tenant_latched;
     reg bank_del_en, bank_wipe_en;
@@ -57,11 +56,11 @@ module mem_ctrl #(
 
     localparam S_IDLE=2'd0, S_ERASE=2'd1, S_RESP=2'd2;
     reg [1:0] state;
+    assign cmd_ready = (state == S_IDLE);
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             state <= S_IDLE;
-            cmd_latched <= 2'd0;
             addr_latched <= 0;
             tenant_latched <= 0;
             bank_del_en <= 0;
@@ -78,8 +77,7 @@ module mem_ctrl #(
 
             case (state)
                 S_IDLE: if (cmd_valid) begin
-                    // Capture every command field before any multi-cycle work.
-                    cmd_latched <= cmd;
+                    // Capture identity before any multi-cycle erasure work.
                     addr_latched <= cmd_addr;
                     tenant_latched <= cmd_tenant;
                     rsp_data <= 0;
