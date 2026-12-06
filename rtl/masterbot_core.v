@@ -30,12 +30,12 @@ module masterbot_core (
                D_ASK=3'd3, D_SYNTH=3'd4;
     localparam V_SKIP=3'd0, V_PASS=3'd1, V_FAIL=3'd2,
                V_UNAVL=3'd3, V_CACHED=3'd4;
-    localparam S_NONE=3'd0, S_POL=3'd3;
+    localparam S_NONE=3'd0, S_POL=3'd3, S_ADV=3'd4;
     localparam [3:0] S_IDLE=0, S_LATCH=1, S_EVAL=2, S_VERIFY=3,
                      S_TIER=4, S_BUDGET=5, S_DECIDE=6, S_DONE=7;
 
     reg [3:0] state;
-    reg lat_hard, lat_soft, lat_hs, lat_vavail;
+    reg lat_hard, lat_soft, lat_hs, lat_vavail, lat_invalid;
     reg lat_tmiss, lat_tro, lat_synth_ok, lat_cache;
     reg [1:0] lat_tier, lat_vres;
     reg [2:0] lat_intent;
@@ -51,7 +51,7 @@ module masterbot_core (
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             state <= S_IDLE;
-            lat_hard <= 0; lat_soft <= 0; lat_hs <= 0; lat_vavail <= 0;
+            lat_hard <= 0; lat_soft <= 0; lat_hs <= 0; lat_vavail <= 0; lat_invalid <= 0;
             lat_tmiss <= 0; lat_tro <= 0; lat_synth_ok <= 0; lat_cache <= 0;
             lat_tier <= 0; lat_vres <= 2'b11; lat_intent <= 0;
             safety_code <= S_NONE; verif_trace <= V_SKIP; eff_tier <= 0;
@@ -82,6 +82,10 @@ module masterbot_core (
                         lat_synth_ok <= req_synth_allowed;
                         lat_cache <= req_cache_hit;
                         lat_tier <= req_weakest_tier;
+                        case (req_weakest_tier)
+                            2'd0, 2'd1, 2'd2: lat_invalid <= 0;
+                            default: lat_invalid <= 1;
+                        endcase
                         lat_vres <= req_verif_result;
                         lat_intent <= req_intent;
                         eff_tier <= req_weakest_tier;
@@ -99,6 +103,10 @@ module masterbot_core (
                     // Hard block is evaluated before any route or synthesis.
                     if (lat_hard) begin
                         safety_code <= S_POL;
+                        decision <= D_REFUSE;
+                        state <= S_DECIDE;
+                    end else if (lat_invalid) begin
+                        safety_code <= S_ADV;
                         decision <= D_REFUSE;
                         state <= S_DECIDE;
                     end else begin
