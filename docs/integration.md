@@ -10,7 +10,7 @@ The trace outputs are independent of `done`. Consume each byte when `trace_valid
 
 `masterbot_soc` additionally accepts model-side calibration/evidence inputs and memory commands. The encoder's `cap_medium` output is applied to the encoded tier before it reaches the core.
 
-READ commands pass through the memory command gate. WRITE, DELETE, and WIPE require the core's one-cycle ANSWER/HEDGE authorization pulse. Present a mutating command for that authorization cycle only. The memory controller has no ready/accept handshake; do not hold command-valid across controller re-entry.
+READ commands pass through the memory command gate. WRITE, DELETE, and WIPE require the core's one-cycle ANSWER/HEDGE authorization pulse, exposed as `mem_write_authorized`. Present a mutating command for that authorization cycle only. Because the memory controller has no ready signal, the host must also know the controller is idle; a command presented while it is busy may be dropped. The memory controller has no ready/accept handshake; do not hold command-valid across controller re-entry.
 
 All command fields must remain stable for the full multi-cycle memory transaction because the current controller does not latch the command packet on acceptance. This is a known integration limitation.
 
