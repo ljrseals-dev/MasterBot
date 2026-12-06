@@ -1,0 +1,15 @@
+*.vvp
+*.vcd
+obj_dir/
+sim_main
+synth.rpt
+synth_out.v
+formal/*.sby.d/
+formal/*.sby.log
+formal/*_*/
+__pycache__/
+*.pyc
+calibration.pkl
+*.o
+*.d
+.DS_Store

@@ -1,0 +1,16 @@
+# Minimal Yosys script — elaborates the SoC for area estimate.
+# No technology mapping; counts abstract cells.
+read_verilog -sv rtl/masterbot_core.v
+read_verilog -sv rtl/escalation_budget.v
+read_verilog -sv rtl/req_encode.v
+read_verilog -sv rtl/mem_crypto.v
+read_verilog -sv rtl/mem_bank.v
+read_verilog -sv rtl/mem_ctrl.v
+read_verilog -sv rtl/trace_serializer.v
+read_verilog -sv rtl/masterbot_top.v
+read_verilog -sv rtl/masterbot_soc.v
+hierarchy -top masterbot_soc
+proc
+opt
+stat
+write_verilog -noattr synth_out.v

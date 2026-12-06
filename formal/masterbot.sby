@@ -1,0 +1,28 @@
+[tasks]
+core_bmc
+core_prove
+core_cover
+
+[options]
+core_bmc:   mode bmc    depth 30
+core_prove: mode prove  depth 15
+core_cover: mode cover  depth 40
+
+[engines]
+core_bmc:   smtbmc
+core_prove: smtbmc
+core_cover: smtbmc
+
+[script]
+core_bmc:
+    read -formal -sv ../rtl/masterbot_core.v ../rtl/escalation_budget.v
+    read -formal -sv masterbot_formal.sv
+    prep -top masterbot_formal
+core_prove:
+    read -formal -sv ../rtl/masterbot_core.v ../rtl/escalation_budget.v
+    read -formal -sv masterbot_formal.sv
+    prep -top masterbot_formal
+core_cover:
+    read -formal -sv ../rtl/masterbot_core.v ../rtl/escalation_budget.v
+    read -formal -sv masterbot_formal.sv
+    prep -top masterbot_formal
