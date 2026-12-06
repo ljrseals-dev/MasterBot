@@ -1,7 +1,7 @@
 # Coverage report — masterbot_top
 
-**Measured run:** GitHub Actions run [47698417990](https://github.com/ljrseals-dev/MasterBot/actions/runs/47698095541)  
-**Commit:** `075414992767494794b936526f0b8552e9d46e44`  
+**Measured run:** GitHub Actions run [47698657435](https://github.com/ljrseals-dev/MasterBot/actions/runs/47698095541)  
+**Commit:** `8685e157d12f70078e62eb8220989ebdcdcb7aaf`  
 **Simulator:** Icarus Verilog 12.0
 
 ## Functional coverage
@@ -23,8 +23,8 @@
 
 | Check | Result |
 |---|---|
-| Shared vectors | 11 |
-| Verilator decision stream vs Python reference | 11/11 match |
+| Shared vectors | 111 (11 directed + 100 seeded random) |
+| Verilator decision stream vs Python reference | 111/111 match |
 | Result | PASS |
 
 ## Assertions and formal status
