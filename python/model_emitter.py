@@ -112,7 +112,20 @@ class Emitter:
 
 
 if __name__ == "__main__":
+    from tempfile import TemporaryDirectory
+    from pathlib import Path
+
     from masterbot_ref import Budget, Decision, Request, step
+
+    # A missing fitted calibrator must fail rather than invent confidence.
+    with TemporaryDirectory() as temp_dir:
+        unfitted = Calibrator(path=str(Path(temp_dir) / "missing.pkl"))
+        try:
+            unfitted.to_byte(-0.7)
+        except RuntimeError:
+            print("Unfitted calibrator: PASS (refuses uncalibrated confidence)")
+        else:
+            raise SystemExit("FAIL unfitted calibrator accepted a confidence request")
 
     # Wiring fixture only; it is NOT a fitted or validated calibrator.
     class StubCalibrator:
