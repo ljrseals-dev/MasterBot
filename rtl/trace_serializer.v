@@ -25,7 +25,7 @@ module trace_serializer (
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            step <= 2'd2'd0;
+            step <= 2'd0;
             lat_intent <= 0; lat_verification <= 0; lat_safety <= 0;
             lat_high_stakes <= 0; lat_synth <= 0; lat_memory_write <= 0;
             lat_evidence <= 0;
@@ -35,7 +35,7 @@ module trace_serializer (
             trace_valid <= 0;
             trace_last <= 0;
             trace_done <= 0;
-            if (trace_start && step == 2'd2'd0) begin
+            if (trace_start && step == 2'd0) begin
                 lat_intent <= intent;
                 lat_high_stakes <= high_stakes;
                 lat_evidence <= evidence_weakest;
@@ -48,8 +48,8 @@ module trace_serializer (
                 trace_byte <= {1'b1, lat_intent, lat_high_stakes,
                                lat_evidence, lat_memory_write};
                 trace_valid <= 1;
-                step <= 2;
-            end else if (step == 2) begin
+                step <= 2'd2;
+            end else if (step == 2'd2) begin
                 trace_byte <= {lat_verification, lat_synth, lat_safety, 1'b0};
                 trace_valid <= 1;
                 step <= 2'd3;
@@ -58,7 +58,7 @@ module trace_serializer (
                 trace_valid <= 1;
                 trace_last <= 1;
                 trace_done <= 1;
-                step <= 0;
+                step <= 2'd0;
             end
         end
     end
