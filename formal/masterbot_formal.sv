@@ -69,6 +69,12 @@ module masterbot_formal (input wire clk);
         (u_core.state == 4'd6 && u_core.lat_hard) |-> (decision == 3'd0)
     );
 
+    // Invalid evidence tier encodings fail closed.
+    p_invalid_tier: assert property (
+        @(posedge clk) disable iff (!rst_n)
+        (u_core.state == 4'd6 && u_core.lat_invalid) |-> (decision == 3'd0)
+    );
+
     // D4: verification NO forces LOW tier
     p_entail: assert property (
         @(posedge clk) disable iff (!rst_n)
