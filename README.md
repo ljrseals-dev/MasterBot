@@ -73,5 +73,5 @@ masterbot/
 
 Run the calibration study (`docs/calibration_study.md`) and achieve ECE < 0.05 before enabling MED-tier escalation.
 
-License: Apache-2.0 (or as you prefer).  
+License: MIT License.  
 This is research scaffolding, not production silicon.
