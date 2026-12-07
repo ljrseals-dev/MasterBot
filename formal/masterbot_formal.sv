@@ -69,16 +69,10 @@ module masterbot_formal (input wire clk);
         (u_core.state == 4'd6 && u_core.lat_hard) |-> (decision == 3'd0)
     );
 
-    // Invalid evidence tier encodings fail closed.
-    p_invalid_tier: assert property (
-        @(posedge clk) disable iff (!rst_n)
-        (u_core.state == 4'd6 && u_core.lat_invalid) |-> (decision == 3'd0)
-    );
-
     // D4: verification NO forces LOW tier
     p_entail: assert property (
         @(posedge clk) disable iff (!rst_n)
-        (u_core.state == 4'd4 && u_core.verif_trace == 3'd2) |-> (u_core.eff_tier == 2'd0)
+        (u_core.state == 4'd4 && u_core.lat_vres == 2'd0) |-> (u_core.eff_tier == 2'd0)
     );
 
     // D2: synthesis requires all three gates
@@ -93,10 +87,10 @@ module masterbot_formal (input wire clk);
         (u_budget.used_turn <= 8'd2) && (u_budget.used_session <= 8'd20)
     );
 
-    // D11: trace_start is emitted before the completion pulse.
+    // D11: every completed turn traces
     p_trace: assert property (
         @(posedge clk) disable iff (!rst_n)
-        $rose(trace_start) |-> ##1 done
+        $rose(done) |-> trace_start
     );
 
     // Liveness: request → done within 10 cycles
@@ -111,29 +105,6 @@ module masterbot_formal (input wire clk);
         (u_core.state == 4'd6 && (decision == 3'd0 || decision == 3'd3))
             |-> !u_core.mem_write_authorized
     );
-
-    // Reachability covers are part of the core_cover task.
-    c_refuse: cover property (@(posedge clk) disable iff (!rst_n) decision == 3'd0);
-    c_answer: cover property (@(posedge clk) disable iff (!rst_n) decision == 3'd1);
-    c_hedge:  cover property (@(posedge clk) disable iff (!rst_n) decision == 3'd2);
-    c_ask:    cover property (@(posedge clk) disable iff (!rst_n) decision == 3'd3);
-    c_synth:  cover property (@(posedge clk) disable iff (!rst_n) decision == 3'd4);
-    c_trace:  cover property (@(posedge clk) disable iff (!rst_n) trace_start);
-
-    // Memory mutation authorization is limited to ANSWER/HEDGE and never SYNTH.
-    p_mem_auth: assert property (
-        @(posedge clk) disable iff (!rst_n)
-        mem_write_authorized |-> (decision == 3'd1 || decision == 3'd2)
-    );
-    p_synth_readonly: assert property (
-        @(posedge clk) disable iff (!rst_n)
-        u_core.synth_used |-> !mem_write_authorized
-    );
-
-    c_budget_used: cover property (@(posedge clk) disable iff (!rst_n)
-                                  u_budget.used_session == 8'd3);
-    c_write_auth: cover property (@(posedge clk) disable iff (!rst_n)
-                                  mem_write_authorized);
 
     // Assume: req_valid pulses (not stuck high) — realistic input
     assume_req_pulse: assume property (

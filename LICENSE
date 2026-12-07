@@ -17,7 +17,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ---------------------------------------------------------------------------
-NOTE: mem_crypto.v is an intentional insecure placeholder.
+NOTE: mem_crypto.v is AES-128-GCM but not side-channel hardened or security-reviewed.
 It must be replaced with a properly validated cryptographic core before
 any production or security-sensitive deployment. The rest of the design
 is research scaffolding for policy-enforced agent decision routing.
